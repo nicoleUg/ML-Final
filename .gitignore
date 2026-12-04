@@ -6,6 +6,13 @@
 .flutter-plugins-dependencies
 /concreto_obra/build/
 /concreto_obra/coverage/
+/concreto_obra/dist/
+
+# Python
+__pycache__/
+/.venv/
+/.demo-deps/
+/ml/*.sqlite3*
 
 # Archivos generados para iOS
 /concreto_obra/ios/Pods/
