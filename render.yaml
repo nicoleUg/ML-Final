@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: concreto-en-obra-api
+    runtime: python
+    plan: free
+    branch: render-deploy
+    healthCheckPath: /health
+    buildCommand: pip install -r ml/requirements.txt
+    startCommand: python ml/server.py --host 0.0.0.0 --port "$PORT"
+    autoDeployTrigger: commit
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.15"
+      - key: CONCRETO_API_TOKEN
+        sync: false

@@ -46,6 +46,21 @@ Verás tres simulaciones consecutivas y después un mensaje de registro inválid
 
 Usa Ctrl+C para detenerlo. El intervalo admite valores enteros de 4 a 10 segundos. El generador selecciona dosificaciones completas del conjunto de entrenamiento con su edad observada. Ante un fallo de conexión reintenta el mismo UUID. El servicio procesa cada UUID una vez y guarda en SQLite las entradas, predicciones y marcas de tiempo. Flutter consulta el estado cada dos segundos y muestra hasta 30 predicciones recientes. El servicio carga el pipeline versionado una vez al arrancar.
 
+## Servicio en línea
+
+1. En Render, elige **New → Blueprint**, conecta el repositorio privado `nicoleUg/ML-Final` y selecciona la rama `render-deploy`. El archivo `render.yaml` define un Web Service gratuito con Python 3.12 que carga el modelo entrenado al iniciar.
+2. Introduce una clave larga y aleatoria en el campo `CONCRETO_API_TOKEN` al crear el Blueprint. Si el servicio ya existe, configúrala en **Environment → Environment Variables**. El servicio exige la clave para consultar el estado y enviar predicciones.
+3. Copia la URL HTTPS de Render. Escríbela en la app junto con la clave y pulsa **Conectar**. Puedes definir la variable de GitHub Actions `CONCRETO_SERVICE_URL` antes de compilar para incluir la URL por defecto en nuevas instalaciones. La app pide la clave al abrir la pantalla y la usa durante esa sesión.
+
+La versión 0.2.0 incluye el campo **Clave de acceso**. La primera solicitud puede tardar mientras arranca una instancia gratuita inactiva. Render usa almacenamiento efímero en ese plan. SQLite puede perder el historial y los identificadores de solicitudes al reiniciar o desplegar; el modelo vuelve a cargarse desde el repositorio.
+4. Si quieres usar el generador contra la API en línea, ejecuta en PowerShell `$env:CONCRETO_API_TOKEN = Read-Host -MaskInput 'Clave del servicio'` y luego `uv run --no-project --python 3.12 --with-requirements ml/requirements.txt ml/generator.py --url https://TU-SERVICIO.onrender.com --interval 5`.
+
+En el formulario, el ejemplo anterior corresponde a un lote de **1 m³**. Ingresa los sólidos en kg y el agua en litros. Para el agua se aproxima **1 L ≈ 1 kg**. La app divide las cantidades entre el volumen antes de consultar el modelo.
+
+La opción **Probar agregados por debajo del mínimo** permite, solo en estimaciones manuales, introducir cantidades de agregado fino o grueso cuyo valor normalizado quede por debajo del rango del modelo. La estimación aparece como experimental en el resultado y el historial. Las cantidades negativas y el resto de los límites se siguen validando.
+
+Una vez publicado el servicio en línea, las estimaciones manuales solo requieren Internet. El generador es adicional para la demostración. El plan gratuito puede suspenderse cuando está inactivo y su almacenamiento SQLite puede perderse al reiniciar o volver a desplegar.
+
 ## Evaluación de la Ruta A
 
 El conjunto UCI contiene 1.030 observaciones de laboratorio, siete ingredientes en kg/m³, edad en días y resistencia en MPa. El cálculo usa únicamente la dosificación y la edad. El clima aporta contexto. La cifra es una estimación preliminar que debe contrastarse con los ensayos y criterios de aceptación de la obra. [Concrete Compressive Strength, I-Cheng Yeh, UCI, CC BY 4.0](https://doi.org/10.24432/C5PK67)

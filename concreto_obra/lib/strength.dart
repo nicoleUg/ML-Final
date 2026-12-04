@@ -53,27 +53,39 @@ Future<Map<String, dynamic>> requestService(
   Uri base,
   String path, {
   Map<String, Object>? body,
+  String? token,
 }) async {
-  const wait = Duration(seconds: 4);
+  final wait = Duration(seconds: base.scheme == 'https' ? 45 : 4);
   final client = HttpClient()..connectionTimeout = wait;
   try {
     final request = await client
         .openUrl(body == null ? 'GET' : 'POST', base.replace(path: path))
         .timeout(wait);
     request.followRedirects = false;
+    if (token != null && token.isNotEmpty) {
+      request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+    }
     if (body != null) {
+      final bytes = utf8.encode(jsonEncode(body));
       request.headers.contentType = ContentType.json;
-      request.write(jsonEncode(body));
+      request.contentLength = bytes.length;
+      request.add(bytes);
     }
     final response = await request.close().timeout(wait);
-    if (response.statusCode != 200 && response.statusCode != 422) {
-      throw HttpException('HTTP ${response.statusCode}');
-    }
     final data = await response.transform(utf8.decoder).join().timeout(wait);
-    final json = jsonDecode(data) as Map<String, dynamic>;
-    if (response.statusCode == 422) {
-      throw ServiceException(json['error'] as String);
+    if (response.statusCode != 200) {
+      final details =
+          response.headers.contentType?.mimeType == 'application/json'
+          ? jsonDecode(data)
+          : null;
+      final message = details is Map ? details['error'] : null;
+      throw ServiceException(
+        message is String
+            ? message
+            : 'El servicio respondió HTTP ${response.statusCode}.',
+      );
     }
+    final json = jsonDecode(data) as Map<String, dynamic>;
     return json;
   } finally {
     client.close(force: true);
@@ -99,6 +111,7 @@ class StrengthPage extends StatefulWidget {
     Uri,
     String, {
     Map<String, Object>? body,
+    String? token,
   })
   request;
 
@@ -109,14 +122,18 @@ class StrengthPage extends StatefulWidget {
 class _StrengthPageState extends State<StrengthPage> {
   final form = GlobalKey<FormState>();
   final address = TextEditingController();
+  final accessCode = TextEditingController();
+  final volume = TextEditingController(text: '1');
   final fields = {
     for (final key in ingredients.keys) key: TextEditingController(),
   };
   Uri? endpoint;
+  String? token;
   Timer? timer;
   bool polling = false;
   bool sending = false;
   bool connected = false;
+  bool allowLowAggregates = false;
   String connection = 'Configura la URL del servicio.';
   String? formMessage;
   Map<String, dynamic>? state;
@@ -161,6 +178,7 @@ class _StrengthPageState extends State<StrengthPage> {
     }
     setState(() {
       endpoint = url;
+      token = url.scheme == 'https' ? accessCode.text.trim() : null;
       connected = false;
       connection = 'Conectando…';
       state = null;
@@ -183,7 +201,7 @@ class _StrengthPageState extends State<StrengthPage> {
     if (polling || url == null) return;
     polling = true;
     try {
-      final next = await widget.request(url, '/state');
+      final next = await widget.request(url, '/state', token: token);
       if (!mounted || !identical(endpoint, url)) return;
       if (next['history'] is! List ||
           next['ranges'] is! Map ||
@@ -194,6 +212,12 @@ class _StrengthPageState extends State<StrengthPage> {
         connected = true;
         connection = 'Servicio conectado';
         state = next;
+      });
+    } on ServiceException catch (error) {
+      if (!mounted || !identical(endpoint, url)) return;
+      setState(() {
+        connected = false;
+        connection = error.message;
       });
     } catch (_) {
       if (!mounted || !identical(endpoint, url)) return;
@@ -211,6 +235,20 @@ class _StrengthPageState extends State<StrengthPage> {
   double? readNumber(String? text) =>
       double.tryParse((text ?? '').trim().replaceAll(',', '.'));
 
+  double? get batchVolume {
+    final value = readNumber(volume.text);
+    return value != null && value.isFinite && value > 0 ? value : null;
+  }
+
+  // The model expects kilograms per cubic metre. For mixing water, use 1 kg/L.
+  double modelValue(String key, double amount, double cubicMetres) =>
+      key == 'age' ? amount : amount / cubicMetres;
+
+  String formatAmount(num value) => value
+      .toStringAsFixed(4)
+      .replaceFirst(RegExp(r'\.?0+$'), '')
+      .replaceAll('.', ',');
+
   String? validate(String key, String? text) {
     final number = readNumber(text);
     if (number == null || !number.isFinite || number < 0)
@@ -218,8 +256,18 @@ class _StrengthPageState extends State<StrengthPage> {
     if (key == 'age' && number != number.truncateToDouble())
       return 'Ingresa días enteros.';
     final bounds = range(key);
-    if (bounds != null && (number < bounds[0] || number > bounds[1])) {
-      return 'Usa un valor entre ${bounds[0]} y ${bounds[1]}.';
+    final cubicMetres = batchVolume;
+    if (bounds != null && cubicMetres != null) {
+      final normalized = modelValue(key, number, cubicMetres);
+      final allowLow =
+          allowLowAggregates &&
+          (key == 'coarse_aggregate' || key == 'fine_aggregate');
+      if ((!allowLow && normalized < bounds[0]) || normalized > bounds[1]) {
+        final scale = key == 'age' ? 1.0 : cubicMetres;
+        final minimum = allowLow ? 0 : bounds[0] * scale;
+        return 'Usa un valor entre ${formatAmount(minimum)} '
+            'y ${formatAmount(bounds[1] * scale)}.';
+      }
     }
     return null;
   }
@@ -227,13 +275,19 @@ class _StrengthPageState extends State<StrengthPage> {
   Future<void> predict() async {
     if (!form.currentState!.validate()) return;
     final url = endpoint!;
+    final cubicMetres = batchVolume!;
     final mix = {
       for (final entry in fields.entries)
-        entry.key: readNumber(entry.value.text)!,
+        entry.key: modelValue(
+          entry.key,
+          readNumber(entry.value.text)!,
+          cubicMetres,
+        ),
     };
-    final recipe = jsonEncode(mix);
+    final data = {'mix': mix, 'allow_low_aggregates': allowLowAggregates};
+    final recipe = jsonEncode(data);
     if (pending == null || pendingRecipe != recipe) {
-      pending = {'id': recordId(), 'mix': mix};
+      pending = {'id': recordId(), ...data};
       pendingRecipe = recipe;
     }
     setState(() {
@@ -241,7 +295,12 @@ class _StrengthPageState extends State<StrengthPage> {
       formMessage = null;
     });
     try {
-      final result = await widget.request(url, '/predict', body: pending);
+      final result = await widget.request(
+        url,
+        '/predict',
+        body: pending,
+        token: token,
+      );
       if (!mounted || !identical(endpoint, url)) return;
       setState(() {
         pending = null;
@@ -268,6 +327,13 @@ class _StrengthPageState extends State<StrengthPage> {
   String mpa(Map<String, dynamic> prediction) =>
       '${(prediction['mpa'] as num).toStringAsFixed(2).replaceFirst('.', ',')} MPa';
 
+  String predictionDetail(Map<String, dynamic> prediction) {
+    final fields = prediction['below_training_range'];
+    if (fields is! List || fields.isEmpty) return time(prediction);
+    final names = fields.map((field) => ingredients[field] ?? field).join(', ');
+    return '${time(prediction)}\nExperimental · $names por debajo del rango del modelo.';
+  }
+
   String time(Map<String, dynamic> prediction) {
     final bolivia = DateTime.parse(
       prediction['time'] as String,
@@ -279,6 +345,8 @@ class _StrengthPageState extends State<StrengthPage> {
   void dispose() {
     timer?.cancel();
     address.dispose();
+    accessCode.dispose();
+    volume.dispose();
     for (final controller in fields.values) {
       controller.dispose();
     }
@@ -316,6 +384,15 @@ class _StrengthPageState extends State<StrengthPage> {
                   hintText: 'http://192.168.1.20:8000',
                 ),
               ),
+              TextField(
+                controller: accessCode,
+                obscureText: true,
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration: const InputDecoration(
+                  labelText: 'Clave de acceso del servicio en línea',
+                ),
+              ),
               Align(
                 alignment: Alignment.centerLeft,
                 child: OutlinedButton(
@@ -339,6 +416,22 @@ class _StrengthPageState extends State<StrengthPage> {
               const Text(
                 'La estimación usa la dosificación y la edad. El clima se muestra como contexto de la obra.',
               ),
+              const Text(
+                'Ingresa las cantidades de todo el lote. Para el agua se aproxima 1 L a 1 kg.',
+              ),
+              TextFormField(
+                controller: volume,
+                validator: (_) => batchVolume == null
+                    ? 'Ingresa un volumen mayor que cero.'
+                    : null,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'Volumen del lote',
+                  suffixText: 'm³',
+                ),
+              ),
               for (final entry in ingredients.entries)
                 TextFormField(
                   controller: fields[entry.key],
@@ -348,9 +441,25 @@ class _StrengthPageState extends State<StrengthPage> {
                   ),
                   decoration: InputDecoration(
                     labelText: entry.value,
-                    suffixText: entry.key == 'age' ? 'días' : 'kg/m³',
+                    suffixText: switch (entry.key) {
+                      'age' => 'días',
+                      'water' => 'L',
+                      _ => 'kg',
+                    },
                   ),
                 ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: allowLowAggregates,
+                onChanged: sending
+                    ? null
+                    : (value) =>
+                          setState(() => allowLowAggregates = value ?? false),
+                title: const Text('Probar agregados por debajo del mínimo'),
+                subtitle: const Text(
+                  'El resultado fuera del rango del modelo es experimental.',
+                ),
+              ),
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: connected && !sending ? predict : null,
@@ -361,7 +470,7 @@ class _StrengthPageState extends State<StrengthPage> {
                 Card(
                   child: ListTile(
                     title: Text('Estimación manual · ${mpa(manual!)}'),
-                    subtitle: Text(time(manual!)),
+                    subtitle: Text(predictionDetail(manual!)),
                   ),
                 ),
               const SizedBox(height: 20),
@@ -372,7 +481,7 @@ class _StrengthPageState extends State<StrengthPage> {
                   title: Text(
                     '${entry['source'] == 'manual' ? 'Manual' : 'Simulada'} · ${mpa(entry)}',
                   ),
-                  subtitle: Text(time(entry)),
+                  subtitle: Text(predictionDetail(entry)),
                   children: [
                     for (final field in ingredients.entries)
                       ListTile(

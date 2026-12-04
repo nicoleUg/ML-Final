@@ -1,7 +1,9 @@
 """Exercise the real service and generator over HTTP with a temporary database."""
 import csv
 import json
+import os
 from pathlib import Path
+import secrets
 import socket
 import subprocess
 import sys
@@ -12,20 +14,39 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
+from server import validate
+
 ROOT = Path(__file__).resolve().parent
 
 
 class DemoTest(unittest.TestCase):
+    def test_low_aggregates_require_explicit_opt_in(self):
+        ranges = {"coarse_aggregate": (801, 1125), "fine_aggregate": (594, 992.6),
+                  "water": (121.75, 246.9), "age": (1, 365)}
+        mix = {"coarse_aggregate": 750, "fine_aggregate": 500, "water": 150, "age": 28}
+        with self.assertRaises(ValueError):
+            validate(mix, ranges)
+        self.assertEqual(validate(mix, ranges, allow_low_aggregates=True),
+                         ["coarse_aggregate", "fine_aggregate"])
+        for field, invalid in (("coarse_aggregate", -1), ("fine_aggregate", 1000), ("water", 100)):
+            with self.assertRaises(ValueError):
+                validate({**mix, field: invalid}, ranges, allow_low_aggregates=True)
+
     def test_manual_stream_invalid_pause_resume(self):
         with TemporaryDirectory() as temp, socket.socket() as reservation:
             reservation.bind(("127.0.0.1", 0))
             port = reservation.getsockname()[1]
             reservation.close()
             base = f"http://127.0.0.1:{port}"
+            environment = {key: value for key, value in os.environ.items()
+                           if key not in ("RENDER", "CONCRETO_API_TOKEN")}
 
-            def call(path, data=None):
+            def call(path, data=None, token=None):
+                headers = {"Content-Type": "application/json"}
+                if token:
+                    headers["Authorization"] = f"Bearer {token}"
                 request = Request(base + path, None if data is None else json.dumps(data).encode(),
-                                  {"Content-Type": "application/json"})
+                                  headers)
                 with urlopen(request, timeout=2) as response:
                     return json.load(response)
 
@@ -44,12 +65,41 @@ class DemoTest(unittest.TestCase):
                 return subprocess.Popen([
                     sys.executable, str(ROOT / "generator.py"), "--url", base,
                     "--interval", "5", "--seed", "42", *options,
-                ])
+                ], env=environment)
 
-            service = subprocess.Popen([
+            command = [
                 sys.executable, str(ROOT / "server.py"), "--port", str(port),
                 "--db", str(Path(temp) / "test.sqlite3"),
-            ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            ]
+            token = secrets.token_urlsafe(32)
+            with subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                  env={**environment, "RENDER": "true", "CONCRETO_API_TOKEN": token}) as secured:
+                try:
+                    deadline = time.monotonic() + 20
+                    while time.monotonic() < deadline:
+                        try:
+                            self.assertEqual(call("/health"), {"status": "ok"})
+                            break
+                        except URLError:
+                            time.sleep(0.15)
+                    else:
+                        self.fail("El servicio autenticado no arrancó.")
+                    with self.assertRaises(HTTPError) as unauthorized:
+                        call("/state")
+                    self.assertEqual(unauthorized.exception.code, 401)
+                    unauthorized.exception.close()
+                    self.assertEqual(call("/state", token=token)["model"], "Gradient Boosting")
+                    mix = {"cement": 540, "slag": 0, "fly_ash": 0, "water": 162,
+                           "superplasticizer": 2.5, "coarse_aggregate": 1055,
+                           "fine_aggregate": 676, "age": 28}
+                    prediction = call("/predict", {"id": str(uuid4()), "mix": mix}, token)
+                    self.assertGreater(prediction["mpa"], 0)
+                finally:
+                    secured.terminate()
+                    secured.wait(timeout=5)
+            command[-1] = str(Path(temp) / "demo.sqlite3")
+            service = subprocess.Popen(command, stdout=subprocess.DEVNULL,
+                                       stderr=subprocess.DEVNULL, env=environment)
             try:
                 wait_for(lambda state: state["generator"]["state"] == "waiting")
                 with (ROOT / "artifacts" / "recipes.csv").open(newline="") as source:

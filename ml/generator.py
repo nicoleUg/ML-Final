@@ -2,6 +2,7 @@
 import argparse
 import csv
 import json
+import os
 from pathlib import Path
 import random
 import time
@@ -13,13 +14,20 @@ DEFAULT_RECIPES = Path(__file__).resolve().parent / "artifacts" / "recipes.csv"
 
 
 def send(url, record):
-    request = Request(url.rstrip("/") + "/simulate", json.dumps(record).encode(),
-                      {"Content-Type": "application/json"})
+    headers = {"Content-Type": "application/json"}
+    token = os.environ.get("CONCRETO_API_TOKEN", "").strip()
+    if token:
+        if not url.startswith("https://"):
+            raise SystemExit("Usa HTTPS para enviar la clave del servicio.")
+        headers["Authorization"] = f"Bearer {token}"
+    request = Request(url.rstrip("/") + "/simulate", json.dumps(record).encode(), headers)
     try:
-        with urlopen(request, timeout=3) as response:
+        with urlopen(request, timeout=45 if token else 3) as response:
             prediction = json.load(response)
             print(f"{prediction['time']} | {prediction['mpa']:.2f} MPa", flush=True)
     except HTTPError as error:
+        if error.code == 401:
+            raise SystemExit("Revisa CONCRETO_API_TOKEN en esta terminal.")
         if error.code >= 500:
             raise
         print(f"HTTP {error.code} | {json.load(error)['error']}", flush=True)
