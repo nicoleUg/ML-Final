@@ -28,13 +28,15 @@ jobs:
             flutter create --platforms=ios --org bo.nicoleugarte --project-name concreto_obra --no-pub "$RUNNER_TEMP/concreto_obra"
             cp -R "$RUNNER_TEMP/concreto_obra/ios" concreto_obra/
           fi
-          /usr/libexec/PlistBuddy -c 'Set :CFBundleDisplayName Concreto en Obra' concreto_obra/ios/Runner/Info.plist
+          python3 concreto_obra/ios_support/configure.py concreto_obra/ios
       - name: Analizar y compilar para iPhone
         working-directory: concreto_obra
         run: |
           flutter pub get
           flutter analyze
+          flutter test
           flutter build ios --release --no-codesign
+          python3 ios_support/configure.py --verify build/ios/iphoneos/Runner.app/Info.plist
       - name: Empaquetar para AltStore
         working-directory: concreto_obra
         run: |
