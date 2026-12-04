@@ -1,0 +1,21 @@
+# Dart y Flutter
+.dart_tool/
+.pub/
+.pub-cache/
+.flutter-plugins
+.flutter-plugins-dependencies
+/concreto_obra/build/
+/concreto_obra/coverage/
+
+# Archivos generados para iOS
+/concreto_obra/ios/Pods/
+/concreto_obra/ios/.symlinks/
+/concreto_obra/ios/Flutter/ephemeral/
+/concreto_obra/ios/Flutter/Generated.xcconfig
+/concreto_obra/ios/Flutter/flutter_export_environment.sh
+xcuserdata/
+*.ipa
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
