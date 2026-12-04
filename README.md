@@ -27,7 +27,7 @@ El modelo ya está entrenado. En la primera terminal inicia el servicio:
 .\.venv\Scripts\python.exe ml\server.py --host 0.0.0.0 --port 8000
 ```
 
-Ejecuta `ipconfig` en otra terminal para ver la IPv4 del adaptador Wi-Fi. Conecta la PC y el iPhone a la misma red. Si el firewall bloquea la conexión, permite la entrada al proceso Python en la red privada. En **Estimar resistencia**, escribe la URL de la PC, por ejemplo `http://192.168.1.20:8000`, pulsa **Conectar** y concede el permiso de red local. La app recuerda la URL. Si denegaste el permiso, actívalo en **Ajustes → Privacidad y seguridad → Red local** y vuelve a conectar.
+Ejecuta `ipconfig` en otra terminal para ver la IPv4 del adaptador Wi-Fi. Conecta la PC y el iPhone a la misma red. Si el firewall bloquea la conexión, permite la entrada al proceso Python en la red privada. En **Estimar resistencia**, escribe la URL de la PC, por ejemplo `http://192.168.1.20:8000`, pulsa **Conectar** y concede el permiso de red local. Si denegaste el permiso, actívalo en **Ajustes → Privacidad y seguridad → Red local** y vuelve a conectar.
 
 Ingresa **540, 0, 0, 162, 2,5, 1055 y 676 kg/m³** en el orden del formulario, con **28 días**. Pulsa **Calcular resistencia** y comprueba la entrada **Manual** en el historial.
 
@@ -50,7 +50,7 @@ Usa Ctrl+C para detenerlo. El intervalo admite valores enteros de 4 a 10 segundo
 
 1. En Render, elige **New → Blueprint**, conecta el repositorio privado `nicoleUg/ML-Final` y selecciona la rama `render-deploy`. El archivo `render.yaml` define un Web Service gratuito con Python 3.12 que carga el modelo entrenado al iniciar.
 2. Introduce una clave larga y aleatoria en el campo `CONCRETO_API_TOKEN` al crear el Blueprint. Si el servicio ya existe, configúrala en **Environment → Environment Variables**. El servicio exige la clave para consultar el estado y enviar predicciones.
-3. Copia la URL HTTPS de Render. Escríbela en la app junto con la clave y pulsa **Conectar**. Puedes definir la variable de GitHub Actions `CONCRETO_SERVICE_URL` antes de compilar para incluir la URL por defecto en nuevas instalaciones. La app pide la clave al abrir la pantalla y la usa durante esa sesión.
+3. La app abre **Estimar resistencia** con la URL de Render configurada y comprueba la conexión automáticamente. Si el servicio pide autenticación, escribe la clave y pulsa **Conectar**.
 
 La versión 0.2.0 incluye el campo **Clave de acceso**. La primera solicitud puede tardar mientras arranca una instancia gratuita inactiva. Render usa almacenamiento efímero en ese plan. SQLite puede perder el historial y los identificadores de solicitudes al reiniciar o desplegar; el modelo vuelve a cargarse desde el repositorio.
 4. Si quieres usar el generador contra la API en línea, ejecuta en PowerShell `$env:CONCRETO_API_TOKEN = Read-Host -MaskInput 'Clave del servicio'` y luego `uv run --no-project --python 3.12 --with-requirements ml/requirements.txt ml/generator.py --url https://TU-SERVICIO.onrender.com --interval 5`.

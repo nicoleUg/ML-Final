@@ -4,9 +4,6 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-
-import 'device.dart';
 
 const ingredients = <String, String>{
   'cement': 'Cemento',
@@ -18,6 +15,8 @@ const ingredients = <String, String>{
   'fine_aggregate': 'Agregado fino',
   'age': 'Edad de curado',
 };
+
+const renderServiceUrl = 'https://concreto-en-obra-api.onrender.com';
 
 Uri? serviceUrl(String value) {
   final url = Uri.tryParse(value.trim());
@@ -121,7 +120,7 @@ class StrengthPage extends StatefulWidget {
 
 class _StrengthPageState extends State<StrengthPage> {
   final form = GlobalKey<FormState>();
-  final address = TextEditingController();
+  final address = TextEditingController(text: renderServiceUrl);
   final accessCode = TextEditingController();
   final volume = TextEditingController(text: '1');
   final fields = {
@@ -134,7 +133,7 @@ class _StrengthPageState extends State<StrengthPage> {
   bool sending = false;
   bool connected = false;
   bool allowLowAggregates = false;
-  String connection = 'Configura la URL del servicio.';
+  String connection = 'Conectando…';
   String? formMessage;
   Map<String, dynamic>? state;
   Map<String, dynamic>? manual;
@@ -144,29 +143,15 @@ class _StrengthPageState extends State<StrengthPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(restore());
+    endpoint = Uri.parse(renderServiceUrl);
+    unawaited(refresh());
     timer = Timer.periodic(
       const Duration(seconds: 2),
       (_) => unawaited(refresh()),
     );
   }
 
-  Future<void> restore() async {
-    String? saved;
-    try {
-      saved = await device.invokeMethod<String>('loadService');
-    } on PlatformException {
-      // The URL can still be configured for this session.
-    } on MissingPluginException {
-      // The desktop analyzer and test hosts do not have the iOS channel.
-    }
-    if (!mounted || address.text.isNotEmpty) return;
-    address.text =
-        saved ?? const String.fromEnvironment('CONCRETO_SERVICE_URL');
-    if (address.text.isNotEmpty) await connect();
-  }
-
-  Future<void> connect() async {
+  void connect() {
     FocusScope.of(context).unfocus();
     final url = serviceUrl(address.text);
     if (url == null) {
@@ -187,13 +172,6 @@ class _StrengthPageState extends State<StrengthPage> {
       pending = null;
     });
     unawaited(refresh());
-    try {
-      await device.invokeMethod<void>('saveService', url.toString());
-    } on PlatformException {
-      // Keep using the configured URL for this session.
-    } on MissingPluginException {
-      // Persistence is provided by the native iOS host.
-    }
   }
 
   Future<void> refresh() async {
@@ -223,8 +201,9 @@ class _StrengthPageState extends State<StrengthPage> {
       if (!mounted || !identical(endpoint, url)) return;
       setState(() {
         connected = false;
-        connection =
-            'Sin conexión. Comprueba el servicio, la red Wi-Fi y el permiso de red local.';
+        connection = url.scheme == 'https'
+            ? 'Sin conexión. Comprueba tu acceso a Internet.'
+            : 'Sin conexión. Comprueba el servicio, la red Wi-Fi y el permiso de red local.';
       });
     } finally {
       polling = false;

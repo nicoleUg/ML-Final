@@ -31,13 +31,11 @@ jobs:
           python3 concreto_obra/ios_support/configure.py concreto_obra/ios
       - name: Analizar y compilar para iPhone
         working-directory: concreto_obra
-        env:
-          CONCRETO_SERVICE_URL: ${{ vars.CONCRETO_SERVICE_URL }}
         run: |
           flutter pub get
           flutter analyze
           flutter test
-          flutter build ios --release --no-codesign --dart-define="CONCRETO_SERVICE_URL=$CONCRETO_SERVICE_URL"
+          flutter build ios --release --no-codesign
           python3 ios_support/configure.py --verify build/ios/iphoneos/Runner.app/Info.plist
       - name: Empaquetar para AltStore
         working-directory: concreto_obra

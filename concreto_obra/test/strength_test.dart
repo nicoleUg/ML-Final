@@ -63,6 +63,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final requests = <Map<String, Object>>[];
+    final stateRequests = <(String, String?)>[];
     final ranges = {
       for (final key in ingredients.keys) key: [0, 1200],
     };
@@ -72,6 +73,7 @@ void main() {
         home: StrengthPage(
           request: (url, path, {body, token}) async {
             if (path == '/state') {
+              stateRequests.add((url.toString(), token));
               return {
                 'ranges': ranges,
                 'history': history,
@@ -94,12 +96,8 @@ void main() {
       ),
     );
 
-    await tester.enterText(
-      find.byType(TextField).first,
-      'http://192.168.1.20:8000',
-    );
-    await tester.tap(find.text('Conectar'));
     await tester.pumpAndSettle();
+    expect(stateRequests.single, (renderServiceUrl, null));
     expect(find.text('Servicio conectado'), findsOneWidget);
     final dosage = ['0,5', '270', '0', '0', '81', '1,25', '527,5', '338', '28'];
     for (final (index, value) in dosage.indexed) {
