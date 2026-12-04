@@ -1,0 +1,51 @@
+name: Compilar iOS
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'concreto_obra/**'
+      - '.github/workflows/flutter-ios.yml'
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.9'
+          channel: stable
+      - name: Seleccionar Xcode
+        run: |
+          sudo xcode-select --switch /Applications/Xcode_26.2.app/Contents/Developer
+          xcodebuild -version
+      - name: Generar el proyecto nativo
+        run: |
+          if [ ! -d concreto_obra/ios ]; then
+            flutter create --platforms=ios --org bo.nicoleugarte --project-name concreto_obra --no-pub "$RUNNER_TEMP/concreto_obra"
+            cp -R "$RUNNER_TEMP/concreto_obra/ios" concreto_obra/
+          fi
+          /usr/libexec/PlistBuddy -c 'Set :CFBundleDisplayName Concreto en Obra' concreto_obra/ios/Runner/Info.plist
+      - name: Analizar y compilar para iPhone
+        working-directory: concreto_obra
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter build ios --release --no-codesign
+      - name: Empaquetar para AltStore
+        working-directory: concreto_obra
+        run: |
+          mkdir -p dist/Payload
+          cp -R build/ios/iphoneos/Runner.app dist/Payload/
+          cd dist
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleSupportedPlatforms:0' Payload/Runner.app/Info.plist | grep -Fx iPhoneOS
+          ditto -c -k --keepParent Payload ConcretoEnObra.ipa
+          unzip -tq ConcretoEnObra.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ConcretoEnObra-iOS
+          path: concreto_obra/dist/ConcretoEnObra.ipa
+          if-no-files-found: error
