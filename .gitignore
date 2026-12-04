@@ -9,6 +9,7 @@
 /concreto_obra/dist/
 
 # Python
+/.env
 __pycache__/
 /.venv/
 /.demo-deps/

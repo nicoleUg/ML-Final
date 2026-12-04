@@ -3,18 +3,25 @@ import argparse
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import hmac
+from ipaddress import ip_address
 import json
 import math
 import os
 from pathlib import Path
 import sqlite3
+from time import monotonic
 from uuid import UUID
 
 import joblib
 import pandas as pd
 
+from config import api_token
+
 ROOT = Path(__file__).resolve().parent
 BOLIVIA = timezone(timedelta(hours=-4))
+MAX_BODY_BYTES = 8192
+ESTIMATES_PER_MINUTE = 120
+ESTIMATES_PER_CLIENT = 12
 
 
 def validate(mix, ranges, allow_low_aggregates=False):
@@ -39,6 +46,22 @@ def validate(mix, ranges, allow_low_aggregates=False):
 def serve(host, port, artifact, database, token):
     model = joblib.load(artifact)
     schema = {key: model[key] for key in ("features", "ranges", "model", "version")}
+    behind_render = os.environ.get("RENDER") == "true"
+    window = None
+    remaining = ESTIMATES_PER_MINUTE
+    client_counts = {}
+
+    def estimate(mix, allow_low):
+        warnings = validate(mix, schema["ranges"], allow_low_aggregates=allow_low)
+        frame = pd.DataFrame([mix], columns=schema["features"])
+        mpa = float(model["pipeline"].predict(frame)[0])
+        if not math.isfinite(mpa):
+            raise RuntimeError("La predicción no es finita.")
+        result = {"mpa": round(mpa, 3)}
+        if warnings:
+            result["below_training_range"] = warnings
+        return result
+
     with sqlite3.connect(database) as db:
         db.execute("""
             CREATE TABLE IF NOT EXISTS events (
@@ -49,20 +72,21 @@ def serve(host, port, artifact, database, token):
 
         class Handler(BaseHTTPRequestHandler):
             def authorized(self):
-                if not token:
-                    return True
                 actual = self.headers.get("Authorization", "").encode("utf-8")
                 expected = f"Bearer {token}".encode("utf-8")
-                if hmac.compare_digest(actual, expected):
+                if token and hmac.compare_digest(actual, expected):
                     return True
                 self.reply(401, {"error": "La clave de acceso del servicio es incorrecta o falta."})
                 return False
 
-            def reply(self, status, data):
+            def reply(self, status, data, retry_after=None):
                 body = json.dumps(data, ensure_ascii=False, allow_nan=False).encode("utf-8")
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                if retry_after is not None:
+                    self.send_header("Retry-After", str(retry_after))
                 self.end_headers()
                 try:
                     self.wfile.write(body)
@@ -72,48 +96,104 @@ def serve(host, port, artifact, database, token):
             def do_GET(self):
                 if self.path == "/health":
                     return self.reply(200, {"status": "ok"})
-                if not self.authorized():
+                demo = self.path == "/demo"
+                if not demo and not self.authorized():
                     return
-                if self.path != "/state":
+                if not demo and self.path != "/state":
                     return self.reply(404, {"error": "Ruta desconocida."})
-                records = db.execute(
-                    "SELECT payload FROM events WHERE status=200 ORDER BY rowid DESC LIMIT 30"
-                ).fetchall()
                 latest = db.execute("""
                     SELECT status, payload, received, interval FROM events
                     WHERE source='simulated' ORDER BY rowid DESC LIMIT 1
                 """).fetchone()
-                latest_prediction = db.execute("""
+                simulations = db.execute("""
                     SELECT payload FROM events WHERE source='simulated' AND status=200
-                    ORDER BY rowid DESC LIMIT 1
-                """).fetchone()
+                    ORDER BY rowid DESC LIMIT 30
+                """).fetchall()
                 generator = {"state": "waiting"}
                 if latest:
                     status, payload, received, interval = latest
                     stopped = datetime.now().timestamp() - received > 2 * interval + 2
                     generator = {
                         "state": "paused" if stopped else "running" if status == 200 else "invalid",
-                        "error": json.loads(payload).get("error"),
                     }
+                    if status != 200:
+                        generator["error"] = "El generador envió una mezcla inválida." if demo else json.loads(payload).get("error")
+                if demo:
+                    history = []
+                    for (payload,) in simulations:
+                        entry = json.loads(payload)
+                        history.append({"mpa": entry["mpa"], "time": entry["time"]})
+                    return self.reply(200, {"generator": generator, "history": history})
+                records = db.execute(
+                    "SELECT payload FROM events WHERE status=200 ORDER BY rowid DESC LIMIT 30"
+                ).fetchall()
                 self.reply(200, {**schema, "history": [json.loads(row[0]) for row in records],
-                                 "latest_simulation": json.loads(latest_prediction[0]) if latest_prediction else None,
+                                 "latest_simulation": json.loads(simulations[0][0]) if simulations else None,
                                  "generator": generator})
 
+            def read_request(self):
+                lengths = self.headers.get_all("Content-Length") or []
+                if not lengths:
+                    self.reply(411, {"error": "La solicitud debe indicar el tamaño del JSON."})
+                    return None
+                try:
+                    if len(lengths) != 1 or self.headers.get("Transfer-Encoding"):
+                        raise ValueError
+                    length = int(lengths[0])
+                    if length > MAX_BODY_BYTES:
+                        self.reply(413, {"error": "La solicitud supera el tamaño permitido."})
+                        return None
+                    if length <= 0:
+                        raise ValueError
+                    data = json.loads(self.rfile.read(length))
+                    if not isinstance(data, dict):
+                        raise ValueError
+                    return data
+                except (ValueError, RecursionError, TimeoutError):
+                    self.reply(400, {"error": "Se requiere un objeto JSON válido."})
+                    return None
+
+            def public_estimate(self):
+                nonlocal window, remaining
+                now = int(monotonic())
+                minute = now // 60
+                if minute != window:
+                    window, remaining = minute, ESTIMATES_PER_MINUTE
+                    client_counts.clear()
+                client = self.client_address[0]
+                if behind_render:
+                    try:
+                        client = str(ip_address(self.headers.get("CF-Connecting-IP", "")))
+                    except ValueError:
+                        pass
+                count = client_counts.get(client, 0)
+                if remaining <= 0 or count >= ESTIMATES_PER_CLIENT:
+                    return self.reply(429, {"error": "Demasiadas solicitudes. Espera un momento e intenta de nuevo."},
+                                      retry_after=60 - now % 60)
+                remaining -= 1
+                client_counts[client] = count + 1
+                request = self.read_request()
+                if request is None:
+                    return
+                try:
+                    result = estimate(request.get("mix"), request.get("allow_low_aggregates") is True)
+                except ValueError as error:
+                    return self.reply(422, {"error": str(error)})
+                self.reply(200, result)
+
             def do_POST(self):
+                if self.path == "/estimate":
+                    return self.public_estimate()
                 sources = {"/predict": "manual", "/simulate": "simulated"}
                 source = sources.get(self.path)
                 if source is None:
                     return self.reply(404, {"error": "Ruta desconocida."})
                 if not self.authorized():
                     return
-                if self.headers.get("Content-Length") is None:
-                    self.close_connection = True
-                    return self.reply(411, {"error": "La solicitud debe indicar el tamaño del JSON."})
+                request = self.read_request()
+                if request is None:
+                    return
                 try:
-                    length = int(self.headers.get("Content-Length", 0))
-                    if not 0 < length <= 8192:
-                        raise ValueError
-                    request = json.loads(self.rfile.read(length))
                     record_id = str(UUID(request["id"]))
                 except (ValueError, KeyError, TypeError, AttributeError):
                     return self.reply(400, {"error": "Se requiere un objeto JSON con un ID UUID."})
@@ -129,19 +209,11 @@ def serve(host, port, artifact, database, token):
                     if source == "simulated" and (type(interval) is not int or not 4 <= interval <= 10):
                         raise ValueError("El intervalo debe ser un entero entre 4 y 10 segundos.")
                     mix = request.get("mix")
-                    below_training_range = validate(
+                    result.update(estimate(
                         mix,
-                        schema["ranges"],
-                        allow_low_aggregates=source == "manual" and request.get("allow_low_aggregates") is True,
-                    )
-                    frame = pd.DataFrame([mix], columns=schema["features"])
-                    mpa = float(model["pipeline"].predict(frame)[0])
-                    if not math.isfinite(mpa):
-                        raise RuntimeError("La predicción no es finita.")
-                    result.update(mpa=round(mpa, 3), mix=mix, model=schema["model"],
-                                  version=schema["version"])
-                    if below_training_range:
-                        result["below_training_range"] = below_training_range
+                        source == "manual" and request.get("allow_low_aggregates") is True,
+                    ))
+                    result.update(mix=mix, model=schema["model"], version=schema["version"])
                 except ValueError as error:
                     status = 422
                     result["error"] = str(error)
@@ -173,7 +245,7 @@ if __name__ == "__main__":
     parser.add_argument("--model", type=Path, default=ROOT / "artifacts" / "model.joblib")
     parser.add_argument("--db", type=Path, default=ROOT / "history.sqlite3")
     args = parser.parse_args()
-    token = os.environ.get("CONCRETO_API_TOKEN", "").strip()
+    token = api_token()
     if os.environ.get("RENDER") == "true" and not token:
         parser.error("Configura CONCRETO_API_TOKEN antes de publicar el servicio.")
     serve(args.host, args.port, args.model, args.db, token)

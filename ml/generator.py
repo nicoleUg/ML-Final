@@ -2,30 +2,37 @@
 import argparse
 import csv
 import json
-import os
 from pathlib import Path
 import random
 import time
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.parse import urlsplit
 from uuid import uuid4
+
+from config import api_token
 
 DEFAULT_RECIPES = Path(__file__).resolve().parent / "artifacts" / "recipes.csv"
 
 
-def send(url, record):
-    headers = {"Content-Type": "application/json"}
-    token = os.environ.get("CONCRETO_API_TOKEN", "").strip()
-    if token:
-        if not url.startswith("https://"):
-            raise SystemExit("Usa HTTPS para enviar la clave del servicio.")
-        headers["Authorization"] = f"Bearer {token}"
+class NoRedirects(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+OPENER = build_opener(NoRedirects())
+
+
+def send(url, record, token):
+    headers = {"Content-Type": "application/json", "Authorization": f"Bearer {token}"}
     request = Request(url.rstrip("/") + "/simulate", json.dumps(record).encode(), headers)
     try:
-        with urlopen(request, timeout=45 if token else 3) as response:
+        with OPENER.open(request, timeout=75) as response:
             prediction = json.load(response)
             print(f"{prediction['time']} | {prediction['mpa']:.2f} MPa", flush=True)
     except HTTPError as error:
+        if 300 <= error.code < 400:
+            raise SystemExit("Usa la URL directa del servicio, sin redirecciones.")
         if error.code == 401:
             raise SystemExit("Revisa CONCRETO_API_TOKEN en esta terminal.")
         if error.code >= 500:
@@ -34,6 +41,14 @@ def send(url, record):
 
 
 def run(args):
+    token = api_token()
+    if not token:
+        raise SystemExit("Configura CONCRETO_API_TOKEN en .env o en el entorno.")
+    target = urlsplit(args.url)
+    if target.scheme != "https" and not (
+        target.scheme == "http" and target.hostname in ("localhost", "127.0.0.1", "::1")
+    ):
+        raise SystemExit("Usa HTTPS para el generador fuera de localhost.")
     with args.recipes.open(newline="", encoding="utf-8") as source:
         recipes = [{key: float(value) for key, value in row.items()} for row in csv.DictReader(source)]
     rng = random.Random(args.seed)
@@ -47,7 +62,7 @@ def run(args):
                 mix["water"] = -1
             pending = {"id": str(uuid4()), "mix": mix, "interval": args.interval}
         try:
-            send(args.url, pending)
+            send(args.url, pending, token)
             pending = None
             sent += 1
         except (URLError, TimeoutError, OSError) as error:

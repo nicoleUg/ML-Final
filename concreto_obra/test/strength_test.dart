@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:concreto_obra/device.dart';
 import 'package:concreto_obra/strength.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,7 +31,7 @@ void main() {
       HttpOverrides.runWithHttpOverrides(
         () => requestService(
           Uri.parse('http://127.0.0.1:${server.port}'),
-          '/predict',
+          '/estimate',
           body: body,
         ),
         RealHttpOverrides(),
@@ -48,68 +49,98 @@ void main() {
     expect(jsonDecode(utf8.decode(bytes)), body);
   });
 
-  test('Plain HTTP is limited to local service addresses', () {
-    expect(serviceUrl('http://192.168.1.20:8000'), isNotNull);
-    expect(serviceUrl('http://obra.local:8000'), isNotNull);
-    expect(serviceUrl('http://8.8.8.8:8000'), isNull);
-    expect(serviceUrl('https://obra.example'), isNotNull);
-  });
-
-  testWidgets('Manual prediction sends the decimal dosage and shows MPa', (
+  testWidgets('Fixed-volume manual estimates and local history', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(540, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    final paths = <String>[];
     final requests = <Map<String, Object>>[];
-    final stateRequests = <(String, String?)>[];
-    final ranges = {
-      for (final key in ingredients.keys) key: [0, 1200],
-    };
-    final history = <Map<String, dynamic>>[];
-    await tester.pumpWidget(
-      MaterialApp(
-        home: StrengthPage(
-          request: (url, path, {body, token}) async {
-            if (path == '/state') {
-              stateRequests.add((url.toString(), token));
-              return {
-                'ranges': ranges,
-                'history': history,
-                'generator': {'state': 'waiting'},
-              };
-            }
-            requests.add(body!);
-            final record = <String, dynamic>{
-              'mpa': 51.25,
-              'time': '2026-12-03T14:00:00-04:00',
-              'source': 'manual',
-              'mix': body['mix'],
-              'model': 'Gradient Boosting',
-              'version': 'test',
-            };
-            history.add(record);
-            return record;
-          },
-        ),
-      ),
-    );
+    String? saved;
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(device, (call) async {
+      if (call.method == 'loadEstimates') return saved;
+      expect(call.method, 'saveEstimates');
+      saved = call.arguments as String;
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(device, null));
 
+    Future<Map<String, dynamic>> request(
+      Uri url,
+      String path, {
+      Map<String, Object>? body,
+    }) async {
+      expect(url.toString(), renderServiceUrl);
+      paths.add(path);
+      if (path == '/demo') {
+        return {
+          'generator': {'state': 'running'},
+          'history': [
+            {'mpa': 47.1, 'time': '2026-12-04T13:00:00Z'},
+          ],
+        };
+      }
+      expect(path, '/estimate');
+      requests.add(body!);
+      return {
+        'mpa': 51.25,
+        if (body['allow_low_aggregates'] == true)
+          'below_training_range': ['coarse_aggregate'],
+      };
+    }
+
+    Future<void> mountPage() =>
+        tester.pumpWidget(MaterialApp(home: StrengthPage(request: request)));
+    Future<void> calculate() async {
+      await tester.ensureVisible(find.text('Calcular resistencia'));
+      await tester.tap(find.text('Calcular resistencia'));
+      await tester.pumpAndSettle();
+    }
+
+    await mountPage();
     await tester.pumpAndSettle();
-    expect(stateRequests.single, (renderServiceUrl, null));
-    expect(find.text('Servicio conectado'), findsOneWidget);
-    final dosage = ['0,5', '270', '0', '0', '81', '1,25', '527,5', '338', '28'];
-    for (final (index, value) in dosage.indexed) {
+    expect(paths, isEmpty);
+    for (final label in [
+      'URL del servicio',
+      'Clave de acceso del servicio en línea',
+      'Conectar',
+      'Volumen del lote',
+    ]) {
+      expect(find.text(label), findsNothing);
+    }
+    expect(find.text('Cantidades para 1 m³ de concreto'), findsOneWidget);
+    expect(find.text('Agua (L)'), findsOneWidget);
+    expect(find.text('Cemento (kg)'), findsOneWidget);
+    expect(find.text('Edad de curado (días)'), findsOneWidget);
+    final amounts = ['540', '0', '0', '162', '3', '1055', '676', '28'];
+    for (final (index, value) in amounts.indexed) {
       await tester.enterText(find.byType(TextFormField).at(index), value);
     }
-    await tester.tap(find.text('Calcular resistencia'));
-    await tester.pumpAndSettle();
-    expect((requests.single['mix'] as Map)['superplasticizer'], 2.5);
-    expect((requests.single['mix'] as Map)['cement'], 540);
-    expect((requests.single['mix'] as Map)['water'], 162);
+    await calculate();
+    expect((requests.first['mix'] as Map)['water'], 162);
     expect(find.text('Estimación manual · 51,25 MPa'), findsOneWidget);
-    expect(find.text('Manual · 51,25 MPa'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).at(4), '2,5');
+    await calculate();
+    expect((requests.last['mix'] as Map)['superplasticizer'], 2.5);
+    await tester.enterText(find.byType(TextFormField).at(5), '750');
+    await tester.tap(find.byType(CheckboxListTile));
+    await calculate();
+    expect(requests.last['allow_low_aggregates'], isTrue);
+    expect(find.textContaining('Estimación experimental'), findsWidgets);
+    expect(jsonDecode(saved!) as List, hasLength(3));
+    expect(paths, ['/estimate', '/estimate', '/estimate']);
+
+    await tester.tap(find.byTooltip('Demostración automática'));
+    await tester.pumpAndSettle();
+    expect(paths.last, '/demo');
+    expect(find.text('Última simulación · 47,10 MPa'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
+    await mountPage();
+    await tester.pumpAndSettle();
+    expect(find.text('51,25 MPa'), findsNWidgets(3));
   });
 }

@@ -16,10 +16,10 @@ import UIKit
       switch call.method {
       case "location":
         self?.location.request(result)
-      case "loadService":
-        result(UserDefaults.standard.string(forKey: "workServiceURL"))
-      case "saveService":
-        UserDefaults.standard.set(call.arguments as? String, forKey: "workServiceURL")
+      case "loadEstimates":
+        result(UserDefaults.standard.string(forKey: "manualEstimates"))
+      case "saveEstimates":
+        UserDefaults.standard.set(call.arguments as? String, forKey: "manualEstimates")
         result(nil)
       default:
         result(FlutterMethodNotImplemented)

@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'device.dart';
 
 const ingredients = <String, String>{
   'cement': 'Cemento',
@@ -17,31 +19,14 @@ const ingredients = <String, String>{
 };
 
 const renderServiceUrl = 'https://concreto-en-obra-api.onrender.com';
+final renderEndpoint = Uri.parse(renderServiceUrl);
 
-Uri? serviceUrl(String value) {
-  final url = Uri.tryParse(value.trim());
-  if (url == null ||
-      url.host.isEmpty ||
-      url.userInfo.isNotEmpty ||
-      url.hasQuery ||
-      url.hasFragment ||
-      (url.path.isNotEmpty && url.path != '/')) {
-    return null;
-  }
-  if (url.scheme == 'https') return url;
-  if (url.scheme != 'http') return null;
-  final host = url.host.toLowerCase();
-  final address = InternetAddress.tryParse(host);
-  if (address?.type == InternetAddressType.IPv4) {
-    final bytes = address!.rawAddress;
-    final local =
-        bytes[0] == 10 ||
-        (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31) ||
-        (bytes[0] == 192 && bytes[1] == 168);
-    return local ? url : null;
-  }
-  return host.endsWith('.local') ? url : null;
-}
+typedef ServiceRequest =
+    Future<Map<String, dynamic>> Function(
+      Uri base,
+      String path, {
+      Map<String, Object>? body,
+    });
 
 class ServiceException implements Exception {
   const ServiceException(this.message);
@@ -52,18 +37,14 @@ Future<Map<String, dynamic>> requestService(
   Uri base,
   String path, {
   Map<String, Object>? body,
-  String? token,
 }) async {
-  final wait = Duration(seconds: base.scheme == 'https' ? 45 : 4);
+  const wait = Duration(seconds: 75);
   final client = HttpClient()..connectionTimeout = wait;
   try {
     final request = await client
         .openUrl(body == null ? 'GET' : 'POST', base.replace(path: path))
         .timeout(wait);
     request.followRedirects = false;
-    if (token != null && token.isNotEmpty) {
-      request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
-    }
     if (body != null) {
       final bytes = utf8.encode(jsonEncode(body));
       request.headers.contentType = ContentType.json;
@@ -81,38 +62,37 @@ Future<Map<String, dynamic>> requestService(
       throw ServiceException(
         message is String
             ? message
-            : 'El servicio respondió HTTP ${response.statusCode}.',
+            : 'Render no respondió correctamente. Intenta de nuevo.',
       );
     }
-    final json = jsonDecode(data) as Map<String, dynamic>;
-    return json;
+    return jsonDecode(data) as Map<String, dynamic>;
   } finally {
     client.close(force: true);
   }
 }
 
-String recordId() {
-  final random = Random.secure();
-  final bytes = List.generate(16, (_) => random.nextInt(256));
-  bytes[6] = (bytes[6] & 0x0f) | 0x40;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  final hex = bytes
-      .map((value) => value.toRadixString(16).padLeft(2, '0'))
-      .join();
-  return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
-      '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
+String mpa(Map<String, dynamic> prediction) =>
+    '${(prediction['mpa'] as num).toStringAsFixed(2).replaceFirst('.', ',')} MPa';
+
+String predictionTime(Map<String, dynamic> prediction) {
+  final bolivia = DateTime.parse(
+    prediction['time'] as String,
+  ).toUtc().subtract(const Duration(hours: 4));
+  return '${bolivia.toIso8601String().substring(0, 19).replaceFirst('T', ' ')} (Bolivia)';
+}
+
+String predictionDetail(Map<String, dynamic> prediction) {
+  final time = predictionTime(prediction);
+  final warnings = prediction['below_training_range'];
+  if (warnings is! List || warnings.isEmpty) return time;
+  final names = warnings.map((field) => ingredients[field] ?? field).join(', ');
+  return '$time\nEstimación experimental · $names por debajo del mínimo del modelo.';
 }
 
 class StrengthPage extends StatefulWidget {
   const StrengthPage({super.key, this.request = requestService});
 
-  final Future<Map<String, dynamic>> Function(
-    Uri,
-    String, {
-    Map<String, Object>? body,
-    String? token,
-  })
-  request;
+  final ServiceRequest request;
 
   @override
   State<StrengthPage> createState() => _StrengthPageState();
@@ -120,212 +100,113 @@ class StrengthPage extends StatefulWidget {
 
 class _StrengthPageState extends State<StrengthPage> {
   final form = GlobalKey<FormState>();
-  final address = TextEditingController(text: renderServiceUrl);
-  final accessCode = TextEditingController();
-  final volume = TextEditingController(text: '1');
   final fields = {
     for (final key in ingredients.keys) key: TextEditingController(),
   };
-  Uri? endpoint;
-  String? token;
-  Timer? timer;
-  bool polling = false;
+  late final Future<List<Map<String, dynamic>>> restored;
+  List<Map<String, dynamic>> history = [];
+  Map<String, dynamic>? result;
   bool sending = false;
-  bool connected = false;
   bool allowLowAggregates = false;
-  String connection = 'Conectando…';
-  String? formMessage;
-  Map<String, dynamic>? state;
-  Map<String, dynamic>? manual;
-  Map<String, Object>? pending;
-  String? pendingRecipe;
+  String? message;
 
   @override
   void initState() {
     super.initState();
-    endpoint = Uri.parse(renderServiceUrl);
-    unawaited(refresh());
-    timer = Timer.periodic(
-      const Duration(seconds: 2),
-      (_) => unawaited(refresh()),
+    restored = loadHistory();
+    unawaited(
+      restored.then((entries) {
+        if (mounted && result == null) setState(() => history = entries);
+      }),
     );
   }
 
-  void connect() {
-    FocusScope.of(context).unfocus();
-    final url = serviceUrl(address.text);
-    if (url == null) {
-      setState(
-        () => connection =
-            'Usa una URL HTTPS o HTTP con una IP privada o un nombre .local.',
-      );
-      return;
-    }
-    setState(() {
-      endpoint = url;
-      token = url.scheme == 'https' ? accessCode.text.trim() : null;
-      connected = false;
-      connection = 'Conectando…';
-      state = null;
-      manual = null;
-      formMessage = null;
-      pending = null;
-    });
-    unawaited(refresh());
-  }
-
-  Future<void> refresh() async {
-    final url = endpoint;
-    if (polling || url == null) return;
-    polling = true;
+  Future<List<Map<String, dynamic>>> loadHistory() async {
     try {
-      final next = await widget.request(url, '/state', token: token);
-      if (!mounted || !identical(endpoint, url)) return;
-      if (next['history'] is! List ||
-          next['ranges'] is! Map ||
-          next['generator'] is! Map) {
-        throw const FormatException();
-      }
-      setState(() {
-        connected = true;
-        connection = 'Servicio conectado';
-        state = next;
-      });
-    } on ServiceException catch (error) {
-      if (!mounted || !identical(endpoint, url)) return;
-      setState(() {
-        connected = false;
-        connection = error.message;
-      });
-    } catch (_) {
-      if (!mounted || !identical(endpoint, url)) return;
-      setState(() {
-        connected = false;
-        connection = url.scheme == 'https'
-            ? 'Sin conexión. Comprueba tu acceso a Internet.'
-            : 'Sin conexión. Comprueba el servicio, la red Wi-Fi y el permiso de red local.';
-      });
-    } finally {
-      polling = false;
+      final saved = await device.invokeMethod<String>('loadEstimates');
+      if (saved == null) return [];
+      return (jsonDecode(saved) as List).cast<Map<String, dynamic>>();
+    } on PlatformException {
+      return [];
+    } on MissingPluginException {
+      return [];
+    } on FormatException {
+      return [];
+    } on TypeError {
+      return [];
     }
   }
 
-  List<dynamic>? range(String key) => (state?['ranges'] as Map?)?[key] as List?;
-  double? readNumber(String? text) =>
-      double.tryParse((text ?? '').trim().replaceAll(',', '.'));
+  double? readNumber(String? value) =>
+      double.tryParse((value ?? '').trim().replaceAll(',', '.'));
 
-  double? get batchVolume {
-    final value = readNumber(volume.text);
-    return value != null && value.isFinite && value > 0 ? value : null;
-  }
-
-  // The model expects kilograms per cubic metre. For mixing water, use 1 kg/L.
-  double modelValue(String key, double amount, double cubicMetres) =>
-      key == 'age' ? amount : amount / cubicMetres;
-
-  String formatAmount(num value) => value
-      .toStringAsFixed(4)
-      .replaceFirst(RegExp(r'\.?0+$'), '')
-      .replaceAll('.', ',');
-
-  String? validate(String key, String? text) {
-    final number = readNumber(text);
+  String? validate(String key, String? value) {
+    final number = readNumber(value);
     if (number == null || !number.isFinite || number < 0)
       return 'Ingresa un número válido.';
-    if (key == 'age' && number != number.truncateToDouble())
-      return 'Ingresa días enteros.';
-    final bounds = range(key);
-    final cubicMetres = batchVolume;
-    if (bounds != null && cubicMetres != null) {
-      final normalized = modelValue(key, number, cubicMetres);
-      final allowLow =
-          allowLowAggregates &&
-          (key == 'coarse_aggregate' || key == 'fine_aggregate');
-      if ((!allowLow && normalized < bounds[0]) || normalized > bounds[1]) {
-        final scale = key == 'age' ? 1.0 : cubicMetres;
-        final minimum = allowLow ? 0 : bounds[0] * scale;
-        return 'Usa un valor entre ${formatAmount(minimum)} '
-            'y ${formatAmount(bounds[1] * scale)}.';
-      }
+    if (key == 'age' && (number < 1 || number != number.truncateToDouble())) {
+      return 'Ingresa una edad en días enteros mayor que cero.';
     }
     return null;
   }
 
   Future<void> predict() async {
     if (!form.currentState!.validate()) return;
-    final url = endpoint!;
-    final cubicMetres = batchVolume!;
+    FocusScope.of(context).unfocus();
+    // For exactly 1 m³, quantities are already in kg/m³ using 1 kg/L for water.
     final mix = {
       for (final entry in fields.entries)
-        entry.key: modelValue(
-          entry.key,
-          readNumber(entry.value.text)!,
-          cubicMetres,
-        ),
+        entry.key: readNumber(entry.value.text)!,
     };
-    final data = {'mix': mix, 'allow_low_aggregates': allowLowAggregates};
-    final recipe = jsonEncode(data);
-    if (pending == null || pendingRecipe != recipe) {
-      pending = {'id': recordId(), ...data};
-      pendingRecipe = recipe;
-    }
     setState(() {
       sending = true;
-      formMessage = null;
+      message = null;
+      result = null;
     });
     try {
-      final result = await widget.request(
-        url,
-        '/predict',
-        body: pending,
-        token: token,
+      final response = await widget.request(
+        renderEndpoint,
+        '/estimate',
+        body: {'mix': mix, 'allow_low_aggregates': allowLowAggregates},
       );
-      if (!mounted || !identical(endpoint, url)) return;
+      if (response['mpa'] is! num) throw const FormatException();
+      final entry = {
+        ...response,
+        'time': DateTime.now().toUtc().toIso8601String(),
+      };
+      await restored;
+      if (!mounted) return;
       setState(() {
-        pending = null;
-        manual = result;
+        result = entry;
+        history = [entry, ...history.take(29)];
       });
-      unawaited(refresh());
+      try {
+        await device.invokeMethod<void>('saveEstimates', jsonEncode(history));
+      } on PlatformException {
+        if (mounted)
+          setState(
+            () =>
+                message = 'No se pudo guardar el historial en el dispositivo.',
+          );
+      } on MissingPluginException {
+        // Non-iOS test hosts do not provide the device channel.
+      }
     } on ServiceException catch (error) {
-      if (!mounted || !identical(endpoint, url)) return;
-      setState(() {
-        pending = null;
-        formMessage = error.message;
-      });
+      if (mounted) setState(() => message = error.message);
     } catch (_) {
-      if (!mounted || !identical(endpoint, url)) return;
-      setState(
-        () => formMessage =
-            'No se recibió una respuesta. Reintenta la estimación.',
-      );
+      if (mounted) {
+        setState(
+          () => message =
+              'Render no respondió. Comprueba tu acceso a Internet e intenta de nuevo.',
+        );
+      }
     } finally {
       if (mounted) setState(() => sending = false);
     }
   }
 
-  String mpa(Map<String, dynamic> prediction) =>
-      '${(prediction['mpa'] as num).toStringAsFixed(2).replaceFirst('.', ',')} MPa';
-
-  String predictionDetail(Map<String, dynamic> prediction) {
-    final fields = prediction['below_training_range'];
-    if (fields is! List || fields.isEmpty) return time(prediction);
-    final names = fields.map((field) => ingredients[field] ?? field).join(', ');
-    return '${time(prediction)}\nExperimental · $names por debajo del rango del modelo.';
-  }
-
-  String time(Map<String, dynamic> prediction) {
-    final bolivia = DateTime.parse(
-      prediction['time'] as String,
-    ).toUtc().subtract(const Duration(hours: 4));
-    return '${bolivia.toIso8601String().substring(0, 19).replaceFirst('T', ' ')} (Bolivia)';
-  }
-
   @override
   void dispose() {
-    timer?.cancel();
-    address.dispose();
-    accessCode.dispose();
-    volume.dispose();
     for (final controller in fields.values) {
       controller.dispose();
     }
@@ -333,151 +214,177 @@ class _StrengthPageState extends State<StrengthPage> {
   }
 
   @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const Text('Estimar resistencia'),
+      actions: [
+        IconButton(
+          tooltip: 'Demostración automática',
+          onPressed: () => Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => DemoPage(request: widget.request),
+            ),
+          ),
+          icon: const Icon(Icons.play_circle_outline),
+        ),
+      ],
+    ),
+    body: SafeArea(
+      child: Form(
+        key: form,
+        child: ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.all(20),
+          children: [
+            Text(
+              'Cantidades para 1 m³ de concreto',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            for (final entry in ingredients.entries)
+              TextFormField(
+                controller: fields[entry.key],
+                validator: (value) => validate(entry.key, value),
+                keyboardType: TextInputType.numberWithOptions(
+                  decimal: entry.key != 'age',
+                ),
+                decoration: InputDecoration(
+                  labelText: switch (entry.key) {
+                    'age' => '${entry.value} (días)',
+                    'water' => '${entry.value} (L)',
+                    _ => '${entry.value} (kg)',
+                  },
+                ),
+              ),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              value: allowLowAggregates,
+              onChanged: sending
+                  ? null
+                  : (value) =>
+                        setState(() => allowLowAggregates = value ?? false),
+              title: const Text('Probar agregados por debajo del mínimo'),
+            ),
+            FilledButton(
+              onPressed: sending ? null : predict,
+              child: Text(sending ? 'Calculando…' : 'Calcular resistencia'),
+            ),
+            if (sending) ...[
+              const LinearProgressIndicator(),
+              const Text(
+                'Render puede tardar unos segundos si el servicio está iniciando.',
+              ),
+            ],
+            if (message != null) Text(message!),
+            if (result != null)
+              Card(
+                child: ListTile(
+                  title: Text('Estimación manual · ${mpa(result!)}'),
+                  subtitle: Text(predictionDetail(result!)),
+                ),
+              ),
+            const SizedBox(height: 20),
+            Text(
+              'Historial en este dispositivo',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            if (history.isEmpty) const Text('Aún no hay predicciones.'),
+            for (final entry in history)
+              ListTile(
+                title: Text(mpa(entry)),
+                subtitle: Text(predictionDetail(entry)),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class DemoPage extends StatefulWidget {
+  const DemoPage({super.key, required this.request});
+
+  final ServiceRequest request;
+
+  @override
+  State<DemoPage> createState() => _DemoPageState();
+}
+
+class _DemoPageState extends State<DemoPage> {
+  late final Timer timer;
+  bool loading = false;
+  Map<String, dynamic>? data;
+  String? error;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(refresh());
+    timer = Timer.periodic(
+      const Duration(seconds: 5),
+      (_) => unawaited(refresh()),
+    );
+  }
+
+  Future<void> refresh() async {
+    if (loading) return;
+    loading = true;
+    try {
+      final response = await widget.request(renderEndpoint, '/demo');
+      if (mounted)
+        setState(() {
+          data = response;
+          error = null;
+        });
+    } catch (_) {
+      if (mounted)
+        setState(
+          () => error = 'No se pudo consultar la demostración. Se reintentará.',
+        );
+    } finally {
+      loading = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    timer.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final history = (state?['history'] as List? ?? [])
+    final history = (data?['history'] as List? ?? [])
         .cast<Map<String, dynamic>>();
-    final simulated = state?['latest_simulation'] as Map<String, dynamic>?;
-    final generator = state?['generator'] as Map?;
-    final generatorLabel = switch (generator?['state']) {
+    final generator = data?['generator'] as Map?;
+    final status = switch (generator?['state']) {
       'running' => 'Generador activo',
-      'invalid' => 'Registro simulado inválido · ${generator?['error']}',
+      'invalid' => 'El generador envió una mezcla inválida.',
       'paused' => 'Generador en pausa',
       _ => 'Esperando al generador',
     };
-    final title = Theme.of(context).textTheme.titleLarge;
     return Scaffold(
-      appBar: AppBar(title: const Text('Estimar resistencia')),
+      appBar: AppBar(title: const Text('Demostración automática')),
       body: SafeArea(
-        child: Form(
-          key: form,
-          child: ListView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.all(20),
-            children: [
-              TextField(
-                controller: address,
-                keyboardType: TextInputType.url,
-                autocorrect: false,
-                decoration: const InputDecoration(
-                  labelText: 'URL del servicio',
-                  hintText: 'http://192.168.1.20:8000',
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            if (data == null && error == null)
+              const LinearProgressIndicator()
+            else
+              Text(error ?? status),
+            if (history.isNotEmpty)
+              Card(
+                child: ListTile(
+                  title: Text('Última simulación · ${mpa(history.first)}'),
+                  subtitle: Text(predictionTime(history.first)),
                 ),
               ),
-              TextField(
-                controller: accessCode,
-                obscureText: true,
-                autocorrect: false,
-                enableSuggestions: false,
-                decoration: const InputDecoration(
-                  labelText: 'Clave de acceso del servicio en línea',
-                ),
+            for (final entry in history.skip(1))
+              ListTile(
+                title: Text(mpa(entry)),
+                subtitle: Text(predictionTime(entry)),
               ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton(
-                  onPressed: sending ? null : connect,
-                  child: const Text('Conectar'),
-                ),
-              ),
-              Text(connection),
-              const SizedBox(height: 16),
-              Text('Demostración automática', style: title),
-              if (connected) Text(generatorLabel),
-              if (simulated != null)
-                Card(
-                  child: ListTile(
-                    title: Text('Última simulación · ${mpa(simulated)}'),
-                    subtitle: Text(time(simulated)),
-                  ),
-                ),
-              const SizedBox(height: 16),
-              Text('Dosificación manual', style: title),
-              const Text(
-                'La estimación usa la dosificación y la edad. El clima se muestra como contexto de la obra.',
-              ),
-              const Text(
-                'Ingresa las cantidades de todo el lote. Para el agua se aproxima 1 L a 1 kg.',
-              ),
-              TextFormField(
-                controller: volume,
-                validator: (_) => batchVolume == null
-                    ? 'Ingresa un volumen mayor que cero.'
-                    : null,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: const InputDecoration(
-                  labelText: 'Volumen del lote',
-                  suffixText: 'm³',
-                ),
-              ),
-              for (final entry in ingredients.entries)
-                TextFormField(
-                  controller: fields[entry.key],
-                  validator: (text) => validate(entry.key, text),
-                  keyboardType: TextInputType.numberWithOptions(
-                    decimal: entry.key != 'age',
-                  ),
-                  decoration: InputDecoration(
-                    labelText: entry.value,
-                    suffixText: switch (entry.key) {
-                      'age' => 'días',
-                      'water' => 'L',
-                      _ => 'kg',
-                    },
-                  ),
-                ),
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                value: allowLowAggregates,
-                onChanged: sending
-                    ? null
-                    : (value) =>
-                          setState(() => allowLowAggregates = value ?? false),
-                title: const Text('Probar agregados por debajo del mínimo'),
-                subtitle: const Text(
-                  'El resultado fuera del rango del modelo es experimental.',
-                ),
-              ),
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: connected && !sending ? predict : null,
-                child: Text(sending ? 'Calculando…' : 'Calcular resistencia'),
-              ),
-              if (formMessage != null) Text(formMessage!),
-              if (manual != null)
-                Card(
-                  child: ListTile(
-                    title: Text('Estimación manual · ${mpa(manual!)}'),
-                    subtitle: Text(predictionDetail(manual!)),
-                  ),
-                ),
-              const SizedBox(height: 20),
-              Text('Historial reciente', style: title),
-              if (history.isEmpty) const Text('Aún no hay predicciones.'),
-              for (final entry in history)
-                ExpansionTile(
-                  title: Text(
-                    '${entry['source'] == 'manual' ? 'Manual' : 'Simulada'} · ${mpa(entry)}',
-                  ),
-                  subtitle: Text(predictionDetail(entry)),
-                  children: [
-                    for (final field in ingredients.entries)
-                      ListTile(
-                        dense: true,
-                        title: Text(field.value),
-                        trailing: Text(
-                          '${entry['mix'][field.key]} ${field.key == 'age' ? 'días' : 'kg/m³'}',
-                        ),
-                      ),
-                    ListTile(
-                      dense: true,
-                      title: Text('${entry['model']} · ${entry['version']}'),
-                    ),
-                  ],
-                ),
-            ],
-          ),
+          ],
         ),
       ),
     );

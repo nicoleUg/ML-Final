@@ -10,16 +10,27 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 import unittest
+from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
+from config import api_token
 from server import validate
 
 ROOT = Path(__file__).resolve().parent
 
 
 class DemoTest(unittest.TestCase):
+    def test_token_environment_overrides_dotenv(self):
+        with TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            path = Path(temp) / ".env"
+            path.write_text("CONCRETO_API_TOKEN=file-value\n", encoding="utf-8")
+            with patch("config.ENV_FILE", path):
+                self.assertEqual(api_token(), "file-value")
+                os.environ["CONCRETO_API_TOKEN"] = "environment-value"
+                self.assertEqual(api_token(), "environment-value")
+
     def test_low_aggregates_require_explicit_opt_in(self):
         ranges = {"coarse_aggregate": (801, 1125), "fine_aggregate": (594, 992.6),
                   "water": (121.75, 246.9), "age": (1, 365)}
@@ -40,6 +51,8 @@ class DemoTest(unittest.TestCase):
             base = f"http://127.0.0.1:{port}"
             environment = {key: value for key, value in os.environ.items()
                            if key not in ("RENDER", "CONCRETO_API_TOKEN")}
+            token = secrets.token_urlsafe(32)
+            environment["CONCRETO_API_TOKEN"] = token
 
             def call(path, data=None, token=None):
                 headers = {"Content-Type": "application/json"}
@@ -54,7 +67,7 @@ class DemoTest(unittest.TestCase):
                 deadline = time.monotonic() + timeout
                 while time.monotonic() < deadline:
                     try:
-                        if check(call("/state")):
+                        if check(call("/state", token=token)):
                             return
                     except (URLError, TimeoutError):
                         pass
@@ -65,75 +78,77 @@ class DemoTest(unittest.TestCase):
                 return subprocess.Popen([
                     sys.executable, str(ROOT / "generator.py"), "--url", base,
                     "--interval", "5", "--seed", "42", *options,
-                ], env=environment)
+                ], env=environment, cwd=temp)
 
             command = [
                 sys.executable, str(ROOT / "server.py"), "--port", str(port),
                 "--db", str(Path(temp) / "test.sqlite3"),
             ]
-            token = secrets.token_urlsafe(32)
-            with subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                  env={**environment, "RENDER": "true", "CONCRETO_API_TOKEN": token}) as secured:
-                try:
-                    deadline = time.monotonic() + 20
-                    while time.monotonic() < deadline:
-                        try:
-                            self.assertEqual(call("/health"), {"status": "ok"})
-                            break
-                        except URLError:
-                            time.sleep(0.15)
-                    else:
-                        self.fail("El servicio autenticado no arrancó.")
-                    with self.assertRaises(HTTPError) as unauthorized:
-                        call("/state")
-                    self.assertEqual(unauthorized.exception.code, 401)
-                    unauthorized.exception.close()
-                    self.assertEqual(call("/state", token=token)["model"], "Gradient Boosting")
-                    mix = {"cement": 540, "slag": 0, "fly_ash": 0, "water": 162,
-                           "superplasticizer": 2.5, "coarse_aggregate": 1055,
-                           "fine_aggregate": 676, "age": 28}
-                    prediction = call("/predict", {"id": str(uuid4()), "mix": mix}, token)
-                    self.assertGreater(prediction["mpa"], 0)
-                finally:
-                    secured.terminate()
-                    secured.wait(timeout=5)
-            command[-1] = str(Path(temp) / "demo.sqlite3")
             service = subprocess.Popen(command, stdout=subprocess.DEVNULL,
-                                       stderr=subprocess.DEVNULL, env=environment)
+                                       stderr=subprocess.DEVNULL, env=environment, cwd=temp)
             try:
                 wait_for(lambda state: state["generator"]["state"] == "waiting")
+                self.assertEqual(call("/health"), {"status": "ok"})
+                for path, body in (("/state", None), ("/simulate", {}), ("/predict", {})):
+                    with self.assertRaises(HTTPError) as unauthorized:
+                        call(path, body)
+                    self.assertEqual(unauthorized.exception.code, 401)
+                    unauthorized.exception.close()
+                self.assertEqual(call("/state", token=token)["model"], "Gradient Boosting")
                 with (ROOT / "artifacts" / "recipes.csv").open(newline="") as source:
                     mix = {key: float(value) for key, value in next(csv.DictReader(source)).items()}
+                self.assertEqual(set(call("/estimate", {"mix": mix})), {"mpa"})
+                with self.assertRaises(HTTPError) as oversized:
+                    call("/estimate", {"padding": "0" * 8192})
+                self.assertEqual(oversized.exception.code, 413)
+                oversized.exception.close()
+                low = {"mix": {**mix, "coarse_aggregate": 750}, "allow_low_aggregates": True}
+                self.assertEqual(call("/estimate", low)["below_training_range"], ["coarse_aggregate"])
+                self.assertEqual(call("/state", token=token)["history"], [])
+                self.assertEqual(call("/demo")["history"], [])
+                for _ in range(25):
+                    try:
+                        call("/estimate", {"mix": mix})
+                    except HTTPError as limited:
+                        self.assertEqual(limited.code, 429)
+                        self.assertIn("Retry-After", limited.headers)
+                        limited.close()
+                        break
+                else:
+                    self.fail("El límite de frecuencia no se aplicó.")
                 record = {"id": str(uuid4()), "mix": mix}
-                prediction = call("/predict", record)
+                prediction = call("/predict", record, token)
                 self.assertGreater(prediction["mpa"], 0)
                 self.assertEqual(prediction["source"], "manual")
-                self.assertEqual(call("/predict", record), prediction)
-                self.assertEqual(len(call("/state")["history"]), 1)
+                self.assertEqual(call("/predict", record, token), prediction)
+                self.assertEqual(len(call("/state", token=token)["history"]), 1)
 
                 with generator("--count", "3") as original:
                     self.assertEqual(original.wait(timeout=18), 0)
-                state = call("/state")
+                state = call("/state", token=token)
                 self.assertEqual(state["generator"]["state"], "running")
                 simulations = [entry for entry in state["history"] if entry["source"] == "simulated"]
                 self.assertEqual(len({entry["id"] for entry in simulations}), 3)
+                demo = call("/demo")
+                self.assertEqual(len(demo["history"]), 3)
+                self.assertTrue(all(set(entry) == {"time", "mpa"} for entry in demo["history"]))
                 self.assertTrue(all(entry["time"].endswith("-04:00") for entry in simulations))
 
                 with generator("--count", "1", "--invalid-at", "1") as invalid:
                     self.assertEqual(invalid.wait(timeout=6), 0)
-                state = call("/state")
+                state = call("/state", token=token)
                 self.assertEqual(state["generator"]["state"], "invalid")
                 self.assertIn("water", state["generator"]["error"])
                 self.assertEqual(len(state["history"]), 4)
                 with self.assertRaises(HTTPError) as response:
-                    call("/predict", {"id": str(uuid4()), "mix": {**mix, "age": 2.5}})
+                    call("/predict", {"id": str(uuid4()), "mix": {**mix, "age": 2.5}}, token)
                 self.assertEqual(response.exception.code, 422)
                 response.exception.close()
 
                 wait_for(lambda state: state["generator"]["state"] == "paused", timeout=15)
                 with generator("--count", "1") as resumed:
                     self.assertEqual(resumed.wait(timeout=6), 0)
-                state = call("/state")
+                state = call("/state", token=token)
                 self.assertEqual(state["generator"]["state"], "running")
                 self.assertEqual(len(state["history"]), 5)
             finally:

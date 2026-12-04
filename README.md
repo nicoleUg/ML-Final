@@ -1,6 +1,6 @@
 # Concreto en Obra
 
-App nativa de Flutter para iPhone. Consulta el clima de las nueve capitales departamentales o del punto devuelto por el GPS. Estima la resistencia a compresión en MPa y muestra una demostración automática conectada a un servicio Python en Windows.
+App nativa de Flutter para iPhone. Consulta el clima de las nueve capitales departamentales o del punto devuelto por el GPS. Estima la resistencia a compresión en MPa y muestra una demostración automática conectada a un servicio Python en Render.
 
 El clima se consulta al abrir la pantalla, cambiar de ciudad, obtener una ubicación o actualizar. Se muestra la hora del dato en Bolivia. El GPS se solicita al pulsar **Usar mi ubicación** y se limita al uso de la app. El selector manual sigue disponible si se deniega. Las coordenadas se usan para consultar el clima y quedan fuera del historial. [Open-Meteo](https://open-meteo.com/en/docs) · [Coordenadas de GeoNames](https://www.geonames.org/advanced-search.html?continentCode=&country=BO&fclass=P&q=)
 
@@ -12,54 +12,34 @@ El clima se consulta al abrir la pantalla, cambiar de ciudad, obtener una ubicac
 
 El workflow genera Runner para iOS, copia el código nativo de Core Location y verifica los permisos de GPS y red local en el paquete compilado. ATS sigue activo con `NSAllowsLocalNetworking` y excepciones limitadas a los tres rangos IPv4 privados. La app acepta HTTP para IP privadas IPv4 y nombres `.local`, y HTTPS con certificado válido. [Transporte de Apple](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowslocalnetworking) · [Permiso de red local de Apple](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy)
 
-## Demostración en Windows y iPhone
+## Estimar resistencia
 
-Desde la raíz del repositorio en PowerShell, prepara Python 3.12:
+La app usa el servicio HTTPS de Render. Ingresa las **cantidades para 1 m³ de concreto** en kg para sólidos, L para agua y días para edad. Para el cálculo se aproxima 1 L de agua a 1 kg. Por ejemplo, ingresa **540, 0, 0, 162, 2,5, 1055 y 676** en el orden del formulario y **28 días**. Pulsa **Calcular resistencia**. El historial manual se guarda en el dispositivo.
+
+**Probar agregados por debajo del mínimo** habilita una estimación experimental cuando el agregado grueso o fino queda por debajo del rango del modelo. El servicio valida el resto de las cantidades. Una instancia gratuita inactiva puede tardar en volver a arrancar. [Límites del plan gratuito de Render](https://render.com/docs/free)
+
+## Servicio y demostración automática
+
+Render despliega el Blueprint gratuito desde la rama `render-deploy`. En **Environment → Environment Variables**, configura `CONCRETO_API_TOKEN` para autenticar el generador y las rutas privadas. `POST /estimate` calcula sin credenciales y devuelve MPa y avisos. El servicio limita el tamaño a 8 KiB y aplica límites por cliente y por instancia. `GET /demo` muestra solo resultados sintéticos y el estado del generador. SQLite puede perder la demo al reiniciar la instancia. El modelo se carga del repositorio al arrancar.
+
+Desde la raíz en PowerShell, prepara Python 3.12 y el archivo local:
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r ml\requirements.txt
+Copy-Item .env.example .env
 ```
 
-El modelo ya está entrenado. En la primera terminal inicia el servicio:
+Si ya tienes un `.env`, conserva el existente. Escribe en él el valor de `CONCRETO_API_TOKEN`. Para enviar simulaciones a Render, usa el mismo valor que configuraste en el panel. Una variable del entorno tiene prioridad sobre el archivo local.
+
+Abre **Estimar resistencia → Demostración automática** y ejecuta:
 
 ```powershell
-.\.venv\Scripts\python.exe ml\server.py --host 0.0.0.0 --port 8000
+.\.venv\Scripts\python.exe ml\generator.py --url https://concreto-en-obra-api.onrender.com --interval 5 --count 3
+.\.venv\Scripts\python.exe ml\generator.py --url https://concreto-en-obra-api.onrender.com --interval 5 --count 1 --invalid-at 1
 ```
 
-Ejecuta `ipconfig` en otra terminal para ver la IPv4 del adaptador Wi-Fi. Conecta la PC y el iPhone a la misma red. Si el firewall bloquea la conexión, permite la entrada al proceso Python en la red privada. En **Estimar resistencia**, escribe la URL de la PC, por ejemplo `http://192.168.1.20:8000`, pulsa **Conectar** y concede el permiso de red local. Si denegaste el permiso, actívalo en **Ajustes → Privacidad y seguridad → Red local** y vuelve a conectar.
-
-Ingresa **540, 0, 0, 162, 2,5, 1055 y 676 kg/m³** en el orden del formulario, con **28 días**. Pulsa **Calcular resistencia** y comprueba la entrada **Manual** en el historial.
-
-En una segunda terminal, ejecuta:
-
-```powershell
-.\.venv\Scripts\python.exe ml\generator.py --interval 5 --count 3
-.\.venv\Scripts\python.exe ml\generator.py --interval 5 --count 1 --invalid-at 1
-```
-
-Verás tres simulaciones consecutivas y después un mensaje de registro inválido. Espera más de 12 segundos desde ese registro para ver **Generador en pausa**. Reanuda con:
-
-```powershell
-.\.venv\Scripts\python.exe ml\generator.py --interval 5
-```
-
-Usa Ctrl+C para detenerlo. El intervalo admite valores enteros de 4 a 10 segundos. El generador selecciona dosificaciones completas del conjunto de entrenamiento con su edad observada. Ante un fallo de conexión reintenta el mismo UUID. El servicio procesa cada UUID una vez y guarda en SQLite las entradas, predicciones y marcas de tiempo. Flutter consulta el estado cada dos segundos y muestra hasta 30 predicciones recientes. El servicio carga el pipeline versionado una vez al arrancar.
-
-## Servicio en línea
-
-1. En Render, elige **New → Blueprint**, conecta el repositorio privado `nicoleUg/ML-Final` y selecciona la rama `render-deploy`. El archivo `render.yaml` define un Web Service gratuito con Python 3.12 que carga el modelo entrenado al iniciar.
-2. Introduce una clave larga y aleatoria en el campo `CONCRETO_API_TOKEN` al crear el Blueprint. Si el servicio ya existe, configúrala en **Environment → Environment Variables**. El servicio exige la clave para consultar el estado y enviar predicciones.
-3. La app abre **Estimar resistencia** con la URL de Render configurada y comprueba la conexión automáticamente. Si el servicio pide autenticación, escribe la clave y pulsa **Conectar**.
-
-La versión 0.2.0 incluye el campo **Clave de acceso**. La primera solicitud puede tardar mientras arranca una instancia gratuita inactiva. Render usa almacenamiento efímero en ese plan. SQLite puede perder el historial y los identificadores de solicitudes al reiniciar o desplegar; el modelo vuelve a cargarse desde el repositorio.
-4. Si quieres usar el generador contra la API en línea, ejecuta en PowerShell `$env:CONCRETO_API_TOKEN = Read-Host -MaskInput 'Clave del servicio'` y luego `uv run --no-project --python 3.12 --with-requirements ml/requirements.txt ml/generator.py --url https://TU-SERVICIO.onrender.com --interval 5`.
-
-En el formulario, el ejemplo anterior corresponde a un lote de **1 m³**. Ingresa los sólidos en kg y el agua en litros. Para el agua se aproxima **1 L ≈ 1 kg**. La app divide las cantidades entre el volumen antes de consultar el modelo.
-
-La opción **Probar agregados por debajo del mínimo** permite, solo en estimaciones manuales, introducir cantidades de agregado fino o grueso cuyo valor normalizado quede por debajo del rango del modelo. La estimación aparece como experimental en el resultado y el historial. Las cantidades negativas y el resto de los límites se siguen validando.
-
-Una vez publicado el servicio en línea, las estimaciones manuales solo requieren Internet. El generador es adicional para la demostración. El plan gratuito puede suspenderse cuando está inactivo y su almacenamiento SQLite puede perderse al reiniciar o volver a desplegar.
+Después de tres simulaciones y un registro inválido, espera al menos 12 segundos para ver **Generador en pausa**. Ejecuta de nuevo el generador sin `--count` para reanudarlo y detenlo con Ctrl+C. Para la demo local, inicia `.\.venv\Scripts\python.exe ml\server.py` y ejecuta el generador sin `--url` para enviar las solicitudes a localhost.
 
 ## Evaluación de la Ruta A
 
