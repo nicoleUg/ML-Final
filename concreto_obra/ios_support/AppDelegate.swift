@@ -33,6 +33,12 @@ private final class WorkLocation: NSObject, CLLocationManagerDelegate {
   private var pending: FlutterResult?
   private var timeout: DispatchWorkItem?
   private var locating = false
+  private var authorizationStatus: CLAuthorizationStatus {
+    if #available(iOS 14.0, *) {
+      return manager.authorizationStatus
+    }
+    return CLLocationManager.authorizationStatus()
+  }
 
   override init() {
     super.init()
@@ -53,7 +59,7 @@ private final class WorkLocation: NSObject, CLLocationManagerDelegate {
         guard let self, self.pending != nil else { return }
         if !enabled {
           self.finish(error: "disabled")
-        } else if self.manager.authorizationStatus == .notDetermined {
+        } else if self.authorizationStatus == .notDetermined {
           self.manager.requestWhenInUseAuthorization()
         } else {
           self.handleAuthorization()
@@ -64,7 +70,7 @@ private final class WorkLocation: NSObject, CLLocationManagerDelegate {
 
   private func handleAuthorization() {
     guard pending != nil else { return }
-    switch manager.authorizationStatus {
+    switch authorizationStatus {
     case .authorizedWhenInUse, .authorizedAlways:
       guard !locating else { return }
       locating = true
@@ -82,6 +88,11 @@ private final class WorkLocation: NSObject, CLLocationManagerDelegate {
   }
 
   func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+    handleAuthorization()
+  }
+
+  func locationManager(_ manager: CLLocationManager, didChangeAuthorization status: CLAuthorizationStatus) {
+    if #available(iOS 14.0, *) { return }
     handleAuthorization()
   }
 
