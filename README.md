@@ -43,6 +43,8 @@ Después de tres simulaciones y un registro inválido, espera al menos 12 segund
 
 ## Evaluación de la Ruta A
 
+La pantalla **Comparar escenarios de curado** permite consultar dos valores medidos para un diseño, una edad y dos regímenes ensayados. El [informe del piloto UC Davis / Caltrans](ml/CURADO.md) contiene las exclusiones, la evaluación por familia y la comparación entre diferencias medidas y predichas.
+
 El conjunto UCI contiene 1.030 observaciones de laboratorio, siete ingredientes en kg/m³, edad en días y resistencia en MPa. El cálculo usa únicamente la dosificación y la edad. El clima aporta contexto. La cifra es una estimación preliminar que debe contrastarse con los ensayos y criterios de aceptación de la obra. [Concrete Compressive Strength, I-Cheng Yeh, UCI, CC BY 4.0](https://doi.org/10.24432/C5PK67)
 
 El notebook `proyprimerBloque.ipynb` aplicaba una división 80/20 por filas con semilla 42. Se mantiene su regresión lineal múltiple y se divide por los siete ingredientes de cada dosificación, redondeados a tres decimales. Así, las edades de una mezcla quedan en el mismo conjunto. Resultaron 814 observaciones de 342 dosificaciones en entrenamiento y 216 observaciones de 86 dosificaciones en prueba. Los cuatro modelos comparten la partición. Se eligen hiperparámetros y ganador por menor MAE en cinco pliegues agrupados de entrenamiento. El escalado de SVR se ajusta dentro del pipeline de cada pliegue.

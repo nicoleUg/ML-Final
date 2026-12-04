@@ -1,0 +1,13 @@
+id_dosificacion,familia_cemento,variante,relacion_agua_cemento_tabla_2_6,contenido_cemento_kg_m3_tabla_2_6,agregados_totales_kg_m3_tabla_2_6,relacion_agua_cemento_apendice_b,cemento_lb_yd3,ceniza_volante_lb_yd3,agregado_grueso_lb_yd3,agregado_fino_lb_yd3,agua_lb_yd3,cemento_kg_m3_apendice_b,ceniza_volante_kg_m3_apendice_b,agregado_grueso_kg_m3_apendice_b,agregado_fino_kg_m3_apendice_b,agua_kg_m3_apendice_b,reductor_agua_oz_yd3_original,acelerante_oz_yd3_original,inclusor_aire_oz_yd3_original,pagina_impresa_apendice_b,nota_dosificacion
+I_II_objetivo,I_II,objetivo,0.42,362.49,1864.91,0.42,519,92,1886,1257,256.62,307.9105,54.5814,1118.9193,745.7485,152.2466,0,0,2.14,121,
+I_II_mas_10_agua,I_II,mas_10_agua,0.46,362.49,1870.01,0.457,519,92,1986,1166,278.9215,307.9105,54.5814,1178.247,691.7603,165.4775,0,0,2.14,127,
+III_A_objetivo,III_A,objetivo,0.38,446.14,1851.38,0.38,752,0,2060,1061,256.4,446.1439,0,1222.1494,629.4663,152.1161,30.1,451.2,0,122,
+III_A_mas_10_agua,III_A,mas_10_agua,0.42,446.14,1851.62,0.418,752,0,2060,1061,285,446.1439,0,1222.1494,629.4663,169.0838,30.1,451.2,0,128,
+III_B_objetivo,III_B,objetivo,0.36,474.62,1831.63,0.36,800,,1852,1235,246.4,474.6211,,1098.7479,732.6964,146.1833,64,640,,123,
+III_B_mas_10_agua,III_B,mas_10_agua,0.4,474.62,1831.44,0.4,800,,1852,1235,275.2,474.6211,,1098.7479,732.6964,163.2697,64,640,,129,
+CSA_A_objetivo,CSA_A,objetivo,0.37,390.38,1942.97,0.37,658,,2063,1212,243.5,390.3759,,1223.9293,719.051,144.4628,164.5,,,124,
+CSA_A_mas_10_agua,CSA_A,mas_10_agua,0.41,390.38,1942.98,0.41,658,,2063,1212,267.8,390.3759,,1223.9293,719.051,158.8794,164.5,,,130,
+CSA_B_objetivo,CSA_B,objetivo,0.37,415.29,1874.31,0.37,700,0,1737,1422,252,415.2935,0,1030.5211,843.6391,149.5057,40,,,125,
+CSA_B_mas_10_agua,CSA_B,mas_10_agua,0.41,415.29,1874.16,0.41,700,0,1737,1422,278,415.2935,0,1030.5211,843.6391,164.9308,40,,,131,
+CA_objetivo,CA,objetivo,0.32,390.38,1955.1,0.35,658,,1946,1297,230.3,390.3759,,1154.5159,769.4795,136.6316,,,,126,Tabla 2.6 y Apéndice B discrepan en a/c; verificar antes de entrenar.
+CA_mas_10_agua,CA,mas_10_agua,0.35,390.38,1923.71,0.32,658,,1977,1318,210.56,390.3759,,1172.9075,781.9383,124.9203,,,,132,Tabla 2.6 y Apéndice B discrepan en a/c; verificar antes de entrenar.

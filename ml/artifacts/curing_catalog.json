@@ -1,0 +1,961 @@
+{
+  "designs": [
+    {
+      "id": "CSA_B_mas_10_agua",
+      "family": "CSA_B",
+      "variant": "mas_10_agua",
+      "mix_kg_m3": {
+        "cemento": 415.2935,
+        "ceniza_volante": 0.0,
+        "agregado_grueso": 1030.5211,
+        "agregado_fino": 843.6391,
+        "agua": 164.9308
+      },
+      "printed_mix_page": 131
+    },
+    {
+      "id": "CSA_B_objetivo",
+      "family": "CSA_B",
+      "variant": "objetivo",
+      "mix_kg_m3": {
+        "cemento": 415.2935,
+        "ceniza_volante": 0.0,
+        "agregado_grueso": 1030.5211,
+        "agregado_fino": 843.6391,
+        "agua": 149.5057
+      },
+      "printed_mix_page": 125
+    },
+    {
+      "id": "III_A_mas_10_agua",
+      "family": "III_A",
+      "variant": "mas_10_agua",
+      "mix_kg_m3": {
+        "cemento": 446.1439,
+        "ceniza_volante": 0.0,
+        "agregado_grueso": 1222.1494,
+        "agregado_fino": 629.4663,
+        "agua": 169.0838
+      },
+      "printed_mix_page": 128
+    },
+    {
+      "id": "III_A_objetivo",
+      "family": "III_A",
+      "variant": "objetivo",
+      "mix_kg_m3": {
+        "cemento": 446.1439,
+        "ceniza_volante": 0.0,
+        "agregado_grueso": 1222.1494,
+        "agregado_fino": 629.4663,
+        "agua": 152.1161
+      },
+      "printed_mix_page": 122
+    },
+    {
+      "id": "III_B_mas_10_agua",
+      "family": "III_B",
+      "variant": "mas_10_agua",
+      "mix_kg_m3": {
+        "cemento": 474.6211,
+        "ceniza_volante": null,
+        "agregado_grueso": 1098.7479,
+        "agregado_fino": 732.6964,
+        "agua": 163.2697
+      },
+      "printed_mix_page": 129
+    },
+    {
+      "id": "III_B_objetivo",
+      "family": "III_B",
+      "variant": "objetivo",
+      "mix_kg_m3": {
+        "cemento": 474.6211,
+        "ceniza_volante": null,
+        "agregado_grueso": 1098.7479,
+        "agregado_fino": 732.6964,
+        "agua": 146.1833
+      },
+      "printed_mix_page": 123
+    },
+    {
+      "id": "I_II_mas_10_agua",
+      "family": "I_II",
+      "variant": "mas_10_agua",
+      "mix_kg_m3": {
+        "cemento": 307.9105,
+        "ceniza_volante": 54.5814,
+        "agregado_grueso": 1178.247,
+        "agregado_fino": 691.7603,
+        "agua": 165.4775
+      },
+      "printed_mix_page": 127
+    },
+    {
+      "id": "I_II_objetivo",
+      "family": "I_II",
+      "variant": "objetivo",
+      "mix_kg_m3": {
+        "cemento": 307.9105,
+        "ceniza_volante": 54.5814,
+        "agregado_grueso": 1118.9193,
+        "agregado_fino": 745.7485,
+        "agua": 152.2466
+      },
+      "printed_mix_page": 121
+    }
+  ],
+  "groups": [
+    {
+      "design": "CSA_B_mas_10_agua",
+      "age_days": 0.167,
+      "results": {
+        "10c_50rh": {
+          "mpa": 28.49137,
+          "pairs": 1,
+          "printed_pages": [
+            146
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 25.75276,
+          "pairs": 1,
+          "printed_pages": [
+            146
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 24.71449,
+          "pairs": 1,
+          "printed_pages": [
+            146
+          ]
+        }
+      }
+    },
+    {
+      "design": "CSA_B_mas_10_agua",
+      "age_days": 1.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 34.644985,
+          "pairs": 1,
+          "printed_pages": [
+            146
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 37.75843,
+          "pairs": 1,
+          "printed_pages": [
+            146
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 39.863495,
+          "pairs": 1,
+          "printed_pages": [
+            146
+          ]
+        }
+      }
+    },
+    {
+      "design": "CSA_B_mas_10_agua",
+      "age_days": 7.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 41.315315,
+          "pairs": 1,
+          "printed_pages": [
+            146
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 43.896185,
+          "pairs": 1,
+          "printed_pages": [
+            146
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 45.09297,
+          "pairs": 1,
+          "printed_pages": [
+            146
+          ]
+        }
+      }
+    },
+    {
+      "design": "CSA_B_mas_10_agua",
+      "age_days": 90.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 52.356485,
+          "pairs": 1,
+          "printed_pages": [
+            146
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 55.80313,
+          "pairs": 1,
+          "printed_pages": [
+            146
+          ]
+        }
+      }
+    },
+    {
+      "design": "CSA_B_objetivo",
+      "age_days": 0.167,
+      "results": {
+        "10c_50rh": {
+          "mpa": 19.84399,
+          "pairs": 1,
+          "printed_pages": [
+            146
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 23.65071,
+          "pairs": 1,
+          "printed_pages": [
+            146
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 25.351545,
+          "pairs": 1,
+          "printed_pages": [
+            146
+          ]
+        }
+      }
+    },
+    {
+      "design": "CSA_B_objetivo",
+      "age_days": 1.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 39.10248,
+          "pairs": 1,
+          "printed_pages": [
+            146
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 37.180055,
+          "pairs": 1,
+          "printed_pages": [
+            146
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 37.566735,
+          "pairs": 1,
+          "printed_pages": [
+            146
+          ]
+        }
+      }
+    },
+    {
+      "design": "CSA_B_objetivo",
+      "age_days": 7.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 42.091965,
+          "pairs": 1,
+          "printed_pages": [
+            146
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 43.173015,
+          "pairs": 1,
+          "printed_pages": [
+            146
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 47.07983,
+          "pairs": 1,
+          "printed_pages": [
+            146
+          ]
+        }
+      }
+    },
+    {
+      "design": "CSA_B_objetivo",
+      "age_days": 90.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 53.704645,
+          "pairs": 1,
+          "printed_pages": [
+            146
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 58.270735,
+          "pairs": 1,
+          "printed_pages": [
+            146
+          ]
+        }
+      }
+    },
+    {
+      "design": "III_A_mas_10_agua",
+      "age_days": 0.5,
+      "results": {
+        "10c_50rh": {
+          "mpa": 9.33183,
+          "pairs": 1,
+          "printed_pages": [
+            143
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 18.89265,
+          "pairs": 1,
+          "printed_pages": [
+            143
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 15.160384,
+          "pairs": 2,
+          "printed_pages": [
+            143
+          ]
+        }
+      }
+    },
+    {
+      "design": "III_A_mas_10_agua",
+      "age_days": 1.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 16.93129,
+          "pairs": 1,
+          "printed_pages": [
+            143
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 26.95788,
+          "pairs": 1,
+          "printed_pages": [
+            143
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 25.874792499999998,
+          "pairs": 2,
+          "printed_pages": [
+            143
+          ]
+        }
+      }
+    },
+    {
+      "design": "III_A_mas_10_agua",
+      "age_days": 7.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 35.91773,
+          "pairs": 1,
+          "printed_pages": [
+            143
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 38.545495,
+          "pairs": 1,
+          "printed_pages": [
+            143
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 37.03966,
+          "pairs": 2,
+          "printed_pages": [
+            143
+          ]
+        }
+      }
+    },
+    {
+      "design": "III_A_mas_10_agua",
+      "age_days": 90.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 46.64105,
+          "pairs": 1,
+          "printed_pages": [
+            143
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 43.88275,
+          "pairs": 1,
+          "printed_pages": [
+            143
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 47.515055000000004,
+          "pairs": 2,
+          "printed_pages": [
+            143
+          ]
+        }
+      }
+    },
+    {
+      "design": "III_A_objetivo",
+      "age_days": 0.5,
+      "results": {
+        "10c_50rh": {
+          "mpa": 6.1599735,
+          "pairs": 1,
+          "printed_pages": [
+            143
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 20.214215,
+          "pairs": 1,
+          "printed_pages": [
+            143
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 25.609605000000002,
+          "pairs": 2,
+          "printed_pages": [
+            143
+          ]
+        }
+      }
+    },
+    {
+      "design": "III_A_objetivo",
+      "age_days": 1.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 20.395485,
+          "pairs": 1,
+          "printed_pages": [
+            143
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 28.787495,
+          "pairs": 1,
+          "printed_pages": [
+            143
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 28.797505,
+          "pairs": 2,
+          "printed_pages": [
+            143
+          ]
+        }
+      }
+    },
+    {
+      "design": "III_A_objetivo",
+      "age_days": 7.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 40.167075,
+          "pairs": 1,
+          "printed_pages": [
+            143
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 39.03419,
+          "pairs": 1,
+          "printed_pages": [
+            143
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 39.71732,
+          "pairs": 2,
+          "printed_pages": [
+            143
+          ]
+        }
+      }
+    },
+    {
+      "design": "III_A_objetivo",
+      "age_days": 90.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 44.97104,
+          "pairs": 1,
+          "printed_pages": [
+            143
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 46.54825,
+          "pairs": 1,
+          "printed_pages": [
+            143
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 46.790925,
+          "pairs": 2,
+          "printed_pages": [
+            143
+          ]
+        }
+      }
+    },
+    {
+      "design": "III_B_mas_10_agua",
+      "age_days": 0.333333,
+      "results": {
+        "10c_50rh": {
+          "mpa": 10.77077,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 17.98601,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 24.99147,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        }
+      }
+    },
+    {
+      "design": "III_B_mas_10_agua",
+      "age_days": 1.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 32.568165,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 36.210345,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 39.924375,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        }
+      }
+    },
+    {
+      "design": "III_B_mas_10_agua",
+      "age_days": 7.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 57.746115,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 51.223875,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 55.18469,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        }
+      }
+    },
+    {
+      "design": "III_B_mas_10_agua",
+      "age_days": 90.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 76.65577,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 57.009335,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 64.59169,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        }
+      }
+    },
+    {
+      "design": "III_B_objetivo",
+      "age_days": 0.333333,
+      "results": {
+        "10c_50rh": {
+          "mpa": 6.2820105,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 26.775125,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 33.82089,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        }
+      }
+    },
+    {
+      "design": "III_B_objetivo",
+      "age_days": 1.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 30.86146,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 42.35222,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 44.584255,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        }
+      }
+    },
+    {
+      "design": "III_B_objetivo",
+      "age_days": 7.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 54.54903,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 59.03936,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 60.562915,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        }
+      }
+    },
+    {
+      "design": "III_B_objetivo",
+      "age_days": 90.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 71.87275,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 68.05369,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 70.24926,
+          "pairs": 1,
+          "printed_pages": [
+            144
+          ]
+        }
+      }
+    },
+    {
+      "design": "I_II_mas_10_agua",
+      "age_days": 7.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 15.97913,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 18.814215,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 18.126425,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        }
+      }
+    },
+    {
+      "design": "I_II_mas_10_agua",
+      "age_days": 14.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 20.273445,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 22.200805,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 21.46886,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        }
+      }
+    },
+    {
+      "design": "I_II_mas_10_agua",
+      "age_days": 28.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 24.10348,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 24.388965,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 24.15235,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        }
+      }
+    },
+    {
+      "design": "I_II_mas_10_agua",
+      "age_days": 90.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 27.122585,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 20.97495,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 29.69523,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        }
+      }
+    },
+    {
+      "design": "I_II_objetivo",
+      "age_days": 7.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 21.46749,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 18.053205,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 22.225215,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        }
+      }
+    },
+    {
+      "design": "I_II_objetivo",
+      "age_days": 14.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 26.689565,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 20.61515,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 25.00628,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        }
+      }
+    },
+    {
+      "design": "I_II_objetivo",
+      "age_days": 28.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 29.96453,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 22.930285,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 27.93395,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        }
+      }
+    },
+    {
+      "design": "I_II_objetivo",
+      "age_days": 90.0,
+      "results": {
+        "10c_50rh": {
+          "mpa": 31.636025,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        },
+        "20c_50rh": {
+          "mpa": 19.7757,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        },
+        "23c_97rh": {
+          "mpa": 33.029435,
+          "pairs": 1,
+          "printed_pages": [
+            142
+          ]
+        }
+      }
+    }
+  ],
+  "source": "https://ucprc.ucdavis.edu/pdf/Goal%204%20Lab%20Strength.pdf"
+}

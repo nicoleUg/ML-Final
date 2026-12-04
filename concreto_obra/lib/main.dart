@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'curing.dart';
 import 'device.dart';
 import 'strength.dart';
 
@@ -262,6 +263,35 @@ class _ClimaObraState extends State<ClimaObra> {
             ),
             icon: const Icon(Icons.science_outlined),
             label: const Text('Estimar resistencia'),
+          ),
+          OutlinedButton.icon(
+            onPressed: () {
+              final weather = consulta;
+              final location = gps == null ? ciudad.nombre : 'Mi ubicación';
+              Navigator.of(context).push<void>(
+                MaterialPageRoute(
+                  builder: (_) => CuringPage(
+                    weather: FutureBuilder<Clima>(
+                      future: weather,
+                      builder: (context, snapshot) {
+                        final clima = snapshot.data;
+                        return ListTile(
+                          leading: const Icon(Icons.cloud_outlined),
+                          title: Text('Clima de obra · $location'),
+                          subtitle: Text(
+                            clima == null
+                                ? 'Open-Meteo'
+                                : '${clima.temperatura} °C · ${clima.humedad} % HR\nOpen-Meteo · ${clima.hora} (Bolivia)',
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              );
+            },
+            icon: const Icon(Icons.compare_arrows),
+            label: const Text('Comparar escenarios de curado'),
           ),
         ],
       ),

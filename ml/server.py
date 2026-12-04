@@ -16,6 +16,7 @@ import joblib
 import pandas as pd
 
 from config import api_token
+from curing import CuringCatalog
 
 ROOT = Path(__file__).resolve().parent
 BOLIVIA = timezone(timedelta(hours=-4))
@@ -45,6 +46,7 @@ def validate(mix, ranges, allow_low_aggregates=False):
 
 def serve(host, port, artifact, database, token):
     model = joblib.load(artifact)
+    curing = CuringCatalog()
     schema = {key: model[key] for key in ("features", "ranges", "model", "version")}
     behind_render = os.environ.get("RENDER") == "true"
     window = None
@@ -96,6 +98,8 @@ def serve(host, port, artifact, database, token):
             def do_GET(self):
                 if self.path == "/health":
                     return self.reply(200, {"status": "ok"})
+                if self.path == "/curing-designs":
+                    return self.reply(200, curing.options())
                 demo = self.path == "/demo"
                 if not demo and not self.authorized():
                     return
@@ -153,7 +157,7 @@ def serve(host, port, artifact, database, token):
                     self.reply(400, {"error": "Se requiere un objeto JSON válido."})
                     return None
 
-            def public_estimate(self):
+            def public_request(self):
                 nonlocal window, remaining
                 now = int(monotonic())
                 minute = now // 60
@@ -175,6 +179,8 @@ def serve(host, port, artifact, database, token):
                 request = self.read_request()
                 if request is None:
                     return
+                if self.path == "/compare-curing":
+                    return self.reply(*curing.compare(request))
                 try:
                     result = estimate(request.get("mix"), request.get("allow_low_aggregates") is True)
                 except ValueError as error:
@@ -182,8 +188,8 @@ def serve(host, port, artifact, database, token):
                 self.reply(200, result)
 
             def do_POST(self):
-                if self.path == "/estimate":
-                    return self.public_estimate()
+                if self.path in ("/estimate", "/compare-curing"):
+                    return self.public_request()
                 sources = {"/predict": "manual", "/simulate": "simulated"}
                 source = sources.get(self.path)
                 if source is None:

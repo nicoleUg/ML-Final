@@ -89,6 +89,21 @@ class DemoTest(unittest.TestCase):
             try:
                 wait_for(lambda state: state["generator"]["state"] == "waiting")
                 self.assertEqual(call("/health"), {"status": "ok"})
+                self.assertEqual(len(call("/curing-designs")["designs"]), 8)
+                comparison = {"design": "I_II_objetivo", "age_days": 28,
+                              "regime_a": "10c_50rh", "regime_b": "20c_50rh"}
+                measured = call("/compare-curing", comparison)
+                self.assertEqual(measured["kind"], "measured")
+                self.assertAlmostEqual(measured["regimes"][0]["mpa"], 29.96453)
+                self.assertAlmostEqual(measured["regimes"][1]["mpa"], 22.930285)
+                self.assertAlmostEqual(measured["difference_mpa"], -7.034245)
+                for updates, status in (({"regime_b": "invalid"}, 422),
+                                        ({"age_days": 365}, 404),
+                                        ({"design": "CSA_A_objetivo"}, 404)):
+                    with self.assertRaises(HTTPError) as rejected:
+                        call("/compare-curing", {**comparison, **updates})
+                    self.assertEqual(rejected.exception.code, status)
+                    rejected.exception.close()
                 for path, body in (("/state", None), ("/simulate", {}), ("/predict", {})):
                     with self.assertRaises(HTTPError) as unauthorized:
                         call(path, body)

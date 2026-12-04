@@ -1,0 +1,799 @@
+{
+  "audit": {
+    "specimens": 312,
+    "all_pairs": 156,
+    "eligible_pairs": 104,
+    "designs": 8,
+    "families": {
+      "CSA_B": 24,
+      "III_A": 32,
+      "III_B": 24,
+      "I_II": 24
+    },
+    "regime_counts": {
+      "10c_50rh": 32,
+      "20c_50rh": 32,
+      "23c_97rh": 40
+    },
+    "excluded_reasons": {
+      "variante sin identificar": 28,
+      "dosificación a/c discrepante": 24
+    },
+    "excluded_pairs": [
+      {
+        "id_par": "UC4398",
+        "familia_cemento": "III_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4400",
+        "familia_cemento": "III_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4402",
+        "familia_cemento": "III_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4404",
+        "familia_cemento": "III_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4532",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4534",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4536",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4538",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4540",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4542",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4544",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4546",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4548",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "difiere"
+      },
+      {
+        "id_par": "UC4550",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4552",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4554",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4556",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4558",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4560",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4562",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4564",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4566",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4568",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4570",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4572",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4574",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4576",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4578",
+        "familia_cemento": "CSA_A",
+        "nota": "variante sin identificar",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4642",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4644",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4646",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4648",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4650",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4652",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4654",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4656",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "difiere"
+      },
+      {
+        "id_par": "UC4658",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4660",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4662",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4664",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4666",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4668",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4670",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4672",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4674",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4676",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "difiere"
+      },
+      {
+        "id_par": "UC4678",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4680",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4682",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4684",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4686",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "coincide"
+      },
+      {
+        "id_par": "UC4688",
+        "familia_cemento": "CA",
+        "nota": "dosificación a/c discrepante",
+        "control_media": "coincide"
+      }
+    ],
+    "discrepant_means_excluded": 3,
+    "missing_masses": {
+      "cemento_kg_m3_apendice_b": 0,
+      "ceniza_volante_kg_m3_apendice_b": 24,
+      "agregado_grueso_kg_m3_apendice_b": 0,
+      "agregado_fino_kg_m3_apendice_b": 0,
+      "agua_kg_m3_apendice_b": 0
+    }
+  },
+  "folds": [
+    {
+      "family": "CSA_B",
+      "train": 80,
+      "test": 24,
+      "strength": {
+        "ridge_base": {
+          "mae": 8.019088086869354,
+          "rmse": 8.802399243879186
+        },
+        "ridge_curing": {
+          "mae": 7.943406604110354,
+          "rmse": 8.684549643866056
+        },
+        "gb_base": {
+          "mae": 6.0478610512662625,
+          "rmse": 6.898098814700841
+        },
+        "gb_curing": {
+          "mae": 4.645827566895067,
+          "rmse": 5.806779025060302
+        }
+      }
+    },
+    {
+      "family": "III_A",
+      "train": 72,
+      "test": 32,
+      "strength": {
+        "ridge_base": {
+          "mae": 3.8655870862072916,
+          "rmse": 5.5543260980598435
+        },
+        "ridge_curing": {
+          "mae": 3.956052829094248,
+          "rmse": 5.601465428431246
+        },
+        "gb_base": {
+          "mae": 4.187700171200547,
+          "rmse": 5.718047559367544
+        },
+        "gb_curing": {
+          "mae": 5.127454776508008,
+          "rmse": 6.34572810609426
+        }
+      }
+    },
+    {
+      "family": "III_B",
+      "train": 80,
+      "test": 24,
+      "strength": {
+        "ridge_base": {
+          "mae": 12.40711524137084,
+          "rmse": 14.338260918119834
+        },
+        "ridge_curing": {
+          "mae": 12.320645723623782,
+          "rmse": 14.296823021172665
+        },
+        "gb_base": {
+          "mae": 14.293390981408164,
+          "rmse": 15.960349627619664
+        },
+        "gb_curing": {
+          "mae": 14.074757260163068,
+          "rmse": 15.900068243100934
+        }
+      }
+    },
+    {
+      "family": "I_II",
+      "train": 80,
+      "test": 24,
+      "strength": {
+        "ridge_base": {
+          "mae": 14.703239153941245,
+          "rmse": 15.174032260722532
+        },
+        "ridge_curing": {
+          "mae": 14.390348605123366,
+          "rmse": 14.903245424700746
+        },
+        "gb_base": {
+          "mae": 23.19184909240232,
+          "rmse": 23.447264657224526
+        },
+        "gb_curing": {
+          "mae": 22.374997108760223,
+          "rmse": 22.532431661413902
+        }
+      }
+    }
+  ],
+  "strength": {
+    "ridge_base": {
+      "mae": 9.296205830105652,
+      "rmse": 11.311531878087552
+    },
+    "ridge_curing": {
+      "mae": 9.214416470380732,
+      "rmse": 11.201948612756048
+    },
+    "gb_base": {
+      "mae": 11.334623389233265,
+      "rmse": 14.376948734164317
+    },
+    "gb_curing": {
+      "mae": 11.061274224114392,
+      "rmse": 13.988448665453062
+    }
+  },
+  "delta": {
+    "zero": {
+      "mae": 4.978086489130434,
+      "rmse": 7.085352429588361,
+      "n": 92,
+      "correct_direction": 0,
+      "measured_ties": 0,
+      "predicted_ties": 92
+    },
+    "ridge_base": {
+      "mae": 4.978086489130434,
+      "rmse": 7.085352429588361,
+      "n": 92,
+      "correct_direction": 0,
+      "measured_ties": 0,
+      "predicted_ties": 92
+    },
+    "ridge_curing": {
+      "mae": 4.774073572707594,
+      "rmse": 6.784087980839495,
+      "n": 92,
+      "correct_direction": 61,
+      "measured_ties": 0,
+      "predicted_ties": 0
+    },
+    "gb_base": {
+      "mae": 4.978086489130434,
+      "rmse": 7.085352429588361,
+      "n": 92,
+      "correct_direction": 0,
+      "measured_ties": 0,
+      "predicted_ties": 92
+    },
+    "gb_curing": {
+      "mae": 4.156401091928169,
+      "rmse": 5.756978380324525,
+      "n": 92,
+      "correct_direction": 69,
+      "measured_ties": 0,
+      "predicted_ties": 0
+    }
+  },
+  "delta_by_family": {
+    "CSA_B": {
+      "zero": {
+        "mae": 2.9197257500000005,
+        "rmse": 3.2750911352562015,
+        "n": 20,
+        "correct_direction": 0,
+        "measured_ties": 0,
+        "predicted_ties": 20
+      },
+      "ridge_base": {
+        "mae": 2.9197257500000005,
+        "rmse": 3.2750911352562015,
+        "n": 20,
+        "correct_direction": 0,
+        "measured_ties": 0,
+        "predicted_ties": 20
+      },
+      "ridge_curing": {
+        "mae": 2.114244844117646,
+        "rmse": 2.6500373511893285,
+        "n": 20,
+        "correct_direction": 15,
+        "measured_ties": 0,
+        "predicted_ties": 0
+      },
+      "gb_base": {
+        "mae": 2.9197257500000005,
+        "rmse": 3.2750911352562015,
+        "n": 20,
+        "correct_direction": 0,
+        "measured_ties": 0,
+        "predicted_ties": 20
+      },
+      "gb_curing": {
+        "mae": 2.8821036601761127,
+        "rmse": 3.6552059562388552,
+        "n": 20,
+        "correct_direction": 15,
+        "measured_ties": 0,
+        "predicted_ties": 0
+      }
+    },
+    "III_A": {
+      "zero": {
+        "mae": 4.720991791666666,
+        "rmse": 6.790774760869365,
+        "n": 24,
+        "correct_direction": 0,
+        "measured_ties": 0,
+        "predicted_ties": 24
+      },
+      "ridge_base": {
+        "mae": 4.720991791666666,
+        "rmse": 6.790774760869365,
+        "n": 24,
+        "correct_direction": 0,
+        "measured_ties": 0,
+        "predicted_ties": 24
+      },
+      "ridge_curing": {
+        "mae": 4.9382308887829724,
+        "rmse": 6.605045559242055,
+        "n": 24,
+        "correct_direction": 14,
+        "measured_ties": 0,
+        "predicted_ties": 0
+      },
+      "gb_base": {
+        "mae": 4.720991791666666,
+        "rmse": 6.790774760869365,
+        "n": 24,
+        "correct_direction": 0,
+        "measured_ties": 0,
+        "predicted_ties": 24
+      },
+      "gb_curing": {
+        "mae": 4.656220769630676,
+        "rmse": 6.173574423335681,
+        "n": 24,
+        "correct_direction": 18,
+        "measured_ties": 0,
+        "predicted_ties": 0
+      }
+    },
+    "III_B": {
+      "zero": {
+        "mae": 8.236683708333333,
+        "rmse": 10.55219277676279,
+        "n": 24,
+        "correct_direction": 0,
+        "measured_ties": 0,
+        "predicted_ties": 24
+      },
+      "ridge_base": {
+        "mae": 8.236683708333333,
+        "rmse": 10.55219277676279,
+        "n": 24,
+        "correct_direction": 0,
+        "measured_ties": 0,
+        "predicted_ties": 24
+      },
+      "ridge_curing": {
+        "mae": 7.374358560495288,
+        "rmse": 9.914643368500705,
+        "n": 24,
+        "correct_direction": 18,
+        "measured_ties": 0,
+        "predicted_ties": 0
+      },
+      "gb_base": {
+        "mae": 8.236683708333333,
+        "rmse": 10.55219277676279,
+        "n": 24,
+        "correct_direction": 0,
+        "measured_ties": 0,
+        "predicted_ties": 24
+      },
+      "gb_curing": {
+        "mae": 5.952739772870873,
+        "rmse": 7.996944902314182,
+        "n": 24,
+        "correct_direction": 20,
+        "measured_ties": 0,
+        "predicted_ties": 0
+      }
+    },
+    "I_II": {
+      "zero": {
+        "mae": 3.691884583333333,
+        "rmse": 5.102933191766199,
+        "n": 24,
+        "correct_direction": 0,
+        "measured_ties": 0,
+        "predicted_ties": 24
+      },
+      "ridge_base": {
+        "mae": 3.691884583333333,
+        "rmse": 5.102933191766199,
+        "n": 24,
+        "correct_direction": 0,
+        "measured_ties": 0,
+        "predicted_ties": 24
+      },
+      "ridge_curing": {
+        "mae": 4.226155209336144,
+        "rmse": 5.352170497905946,
+        "n": 24,
+        "correct_direction": 14,
+        "measured_ties": 0,
+        "predicted_ties": 0
+      },
+      "gb_base": {
+        "mae": 3.691884583333333,
+        "rmse": 5.102933191766199,
+        "n": 24,
+        "correct_direction": 0,
+        "measured_ties": 0,
+        "predicted_ties": 24
+      },
+      "gb_curing": {
+        "mae": 2.9221572597430048,
+        "rmse": 3.7214883927839084,
+        "n": 24,
+        "correct_direction": 16,
+        "measured_ties": 0,
+        "predicted_ties": 0
+      }
+    }
+  },
+  "delta_by_regimes": {
+    "10c_50rh -> 20c_50rh": {
+      "zero": {
+        "mae": 6.075704533333334,
+        "rmse": 7.937916429755424,
+        "n": 30,
+        "correct_direction": 0,
+        "measured_ties": 0,
+        "predicted_ties": 30
+      },
+      "ridge_base": {
+        "mae": 6.075704533333334,
+        "rmse": 7.937916429755424,
+        "n": 30,
+        "correct_direction": 0,
+        "measured_ties": 0,
+        "predicted_ties": 30
+      },
+      "ridge_curing": {
+        "mae": 6.274462310273846,
+        "rmse": 8.254760631129978,
+        "n": 30,
+        "correct_direction": 14,
+        "measured_ties": 0,
+        "predicted_ties": 0
+      },
+      "gb_base": {
+        "mae": 6.075704533333334,
+        "rmse": 7.937916429755424,
+        "n": 30,
+        "correct_direction": 0,
+        "measured_ties": 0,
+        "predicted_ties": 30
+      },
+      "gb_curing": {
+        "mae": 5.141338488659458,
+        "rmse": 6.667385626811169,
+        "n": 30,
+        "correct_direction": 22,
+        "measured_ties": 0,
+        "predicted_ties": 0
+      }
+    },
+    "10c_50rh -> 23c_97rh": {
+      "zero": {
+        "mae": 5.519903671874999,
+        "rmse": 8.159600208912725,
+        "n": 32,
+        "correct_direction": 0,
+        "measured_ties": 0,
+        "predicted_ties": 32
+      },
+      "ridge_base": {
+        "mae": 5.519903671874999,
+        "rmse": 8.159600208912725,
+        "n": 32,
+        "correct_direction": 0,
+        "measured_ties": 0,
+        "predicted_ties": 32
+      },
+      "ridge_curing": {
+        "mae": 5.125554691557585,
+        "rmse": 7.438641795744024,
+        "n": 32,
+        "correct_direction": 24,
+        "measured_ties": 0,
+        "predicted_ties": 0
+      },
+      "gb_base": {
+        "mae": 5.519903671874999,
+        "rmse": 8.159600208912725,
+        "n": 32,
+        "correct_direction": 0,
+        "measured_ties": 0,
+        "predicted_ties": 32
+      },
+      "gb_curing": {
+        "mae": 4.511309761908814,
+        "rmse": 6.538606822602519,
+        "n": 32,
+        "correct_direction": 24,
+        "measured_ties": 0,
+        "predicted_ties": 0
+      }
+    },
+    "20c_50rh -> 23c_97rh": {
+      "zero": {
+        "mae": 3.302530116666667,
+        "rmse": 4.463773505099739,
+        "n": 30,
+        "correct_direction": 0,
+        "measured_ties": 0,
+        "predicted_ties": 30
+      },
+      "ridge_base": {
+        "mae": 3.302530116666667,
+        "rmse": 4.463773505099739,
+        "n": 30,
+        "correct_direction": 0,
+        "measured_ties": 0,
+        "predicted_ties": 30
+      },
+      "ridge_curing": {
+        "mae": 2.8987716417013516,
+        "rmse": 3.7385088226584156,
+        "n": 30,
+        "correct_direction": 23,
+        "measured_ties": 0,
+        "predicted_ties": 0
+      },
+      "gb_base": {
+        "mae": 3.302530116666667,
+        "rmse": 4.463773505099739,
+        "n": 30,
+        "correct_direction": 0,
+        "measured_ties": 0,
+        "predicted_ties": 30
+      },
+      "gb_curing": {
+        "mae": 2.792894447217526,
+        "rmse": 3.4029817312824715,
+        "n": 30,
+        "correct_direction": 23,
+        "measured_ties": 0,
+        "predicted_ties": 0
+      }
+    }
+  },
+  "matched_design_ages": 32,
+  "matched_contrasts": 92
+}
