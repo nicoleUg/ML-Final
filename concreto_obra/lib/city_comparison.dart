@@ -208,31 +208,53 @@ class _ComparacionCiudadesState extends State<ComparacionCiudades> {
     );
   }
 
+  Widget recomendacionLocal(
+    LugarObra lugar,
+    Clima clima,
+    List<String> factores,
+  ) {
+    final lluvia = clima.lluvia <= 0
+        ? ''
+        : ' Hay precipitación ${planeando ? 'prevista' : 'reportada'} '
+              '(${decimal(clima.lluvia)} mm/h). Revisa la protección prevista ante lluvia.';
+    final diferencia = factores.isEmpty
+        ? ' Verifica en obra la humedad, el viento y la exposición.'
+        : ' Considera ${factores.join(', ')} al verificar las condiciones '
+              'en obra y revisar la protección inicial del plan de curado.';
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Text(
+        '${lugar.nombre} · Humedad relativa ${decimal(clima.humedad)} %, '
+        '${situacion(clima.temperatura).toLowerCase()} a ${decimal(clima.temperatura)} °C '
+        'y viento de ${decimal(clima.viento)} km/h.$diferencia$lluvia',
+      ),
+    );
+  }
+
   Widget resumen(Clima a, Clima b) {
     final factoresA = <String>[];
     final factoresB = <String>[];
     void factor(num difference, num threshold, String text) {
-      if (difference > threshold) factoresA.add(text);
-      if (difference < -threshold) factoresB.add(text);
+      if (difference >= threshold) factoresA.add(text);
+      if (difference <= -threshold) factoresB.add(text);
     }
 
-    factor(a.temperatura - b.temperatura, 0.9, 'aire más cálido');
-    factor(b.humedad - a.humedad, 4.9, 'aire más seco');
-    factor(a.viento - b.viento, 2.9, 'mayor velocidad del viento');
+    factor(b.humedad - a.humedad, 5, 'aire más seco');
+    factor(a.viento - b.viento, 3, 'viento más fuerte');
+    factor(a.temperatura - b.temperatura, 1, 'aire más cálido');
+    final humedad = (a.humedad - b.humedad).abs();
+    final masSeco = a.humedad < b.humedad ? lugarA.nombre : lugarB.nombre;
+    final masHumedo = a.humedad < b.humedad ? lugarB.nombre : lugarA.nombre;
     final conclusion = switch ((factoresA.isNotEmpty, factoresB.isNotEmpty)) {
       (true, true) =>
-        'Los factores de secado se reparten: ${lugarA.nombre} tiene ${factoresA.join(', ')} y ${lugarB.nombre} tiene ${factoresB.join(', ')}.',
-      (true, false) =>
-        '${lugarA.nombre} reúne más factores que pueden favorecer el secado superficial: ${factoresA.join(', ')}.',
-      (false, true) =>
-        '${lugarB.nombre} reúne más factores que pueden favorecer el secado superficial: ${factoresB.join(', ')}.',
+        'Los factores de secado se reparten: ${lugarA.nombre} tiene '
+            '${factoresA.join(', ')} y ${lugarB.nombre} tiene ${factoresB.join(', ')}. '
+            'Con estos datos no se puede determinar dónde secará más rápido la superficie.',
+      (true, false) => conclusionLocal(lugarA, factoresA),
+      (false, true) => conclusionLocal(lugarB, factoresB),
       (false, false) =>
-        'Las condiciones asociadas al secado superficial son similares entre ambas ubicaciones.',
+        'La humedad, el viento y la temperatura son similares entre ambas ubicaciones.',
     };
-    final sitiosConPrecip = [
-      if (a.lluvia > 0) lugarA.nombre,
-      if (b.lluvia > 0) lugarB.nombre,
-    ];
     final diferencia = (a.temperatura - b.temperatura).abs();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -241,26 +263,44 @@ class _ComparacionCiudadesState extends State<ComparacionCiudades> {
           'Diferencias para el vaciado',
           style: Theme.of(context).textTheme.titleMedium,
         ),
+        Text(
+          '${lugarA.nombre}: ${decimal(a.humedad)} % HR · ${lugarB.nombre}: ${decimal(b.humedad)} % HR.',
+        ),
+        Text(
+          humedad == 0
+              ? 'Misma humedad relativa: 0 puntos porcentuales de diferencia.'
+              : '$masSeco tiene ${decimal(humedad)} puntos porcentuales menos de humedad que $masHumedo.',
+        ),
         Text('Diferencia de temperatura: ${decimal(diferencia)} °C.'),
         if (a.temperatura != b.temperatura)
           Text(
             'Aire más cálido en ${a.temperatura > b.temperatura ? lugarA.nombre : lugarB.nombre}.',
           ),
-        if (a.humedad != b.humedad)
-          Text(
-            'Aire más seco en ${a.humedad < b.humedad ? lugarA.nombre : lugarB.nombre}.',
-          ),
+        if (a.humedad != b.humedad) Text('Aire más seco en $masSeco.'),
         if (!planeando && a.hora != b.hora)
           const Text(
             'Los datos actuales corresponden a horas distintas. Revisa la hora de cada tarjeta.',
           ),
+        const SizedBox(height: 12),
+        Text(
+          'Recomendación para el vaciado',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        recomendacionLocal(lugarA, a, factoresA),
+        recomendacionLocal(lugarB, b, factoresB),
+        const SizedBox(height: 8),
         Text(conclusion),
-        if (sitiosConPrecip.isNotEmpty)
-          Text(
-            'Hay precipitación ${planeando ? 'prevista' : 'reportada'} en ${sitiosConPrecip.join(' y ')}. Considera la exposición del concreto fresco a la lluvia.',
-          ),
       ],
     );
+  }
+
+  String conclusionLocal(LugarObra lugar, List<String> factores) {
+    final coinciden = factores.contains('aire más seco') && factores.length > 1;
+    final efecto = coinciden
+        ? 'La combinación puede favorecer un secado superficial más rápido del concreto fresco.'
+        : 'Este factor puede favorecer el secado superficial del concreto fresco.';
+    return '${lugar.nombre} concentra los factores observados: ${factores.join(', ')}. $efecto '
+        'Verifica las condiciones en obra y revisa la protección inicial prevista en el plan de curado.';
   }
 
   @override

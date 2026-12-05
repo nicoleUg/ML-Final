@@ -68,7 +68,9 @@ void main() {
     final paths = <String>[];
     final requests = <Map<String, Object>>[];
     final locations = <(double, double)>[];
-    String? saved;
+    String? saved = jsonEncode([
+      {'mpa': 20, 'time': '2026-12-04T13:00:00Z'},
+    ]);
     var allowGps = true;
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -102,7 +104,7 @@ void main() {
       expect(path, '/estimate');
       requests.add(body!);
       return {
-        'mpa': 51.25,
+        'mpa': (body['mix'] as Map)['water'] == 266.3 ? 47.8 : 51.25,
         if ((body['mix'] as Map)['water'] == 266.3)
           'out_of_training_range': [
             {
@@ -223,12 +225,12 @@ void main() {
     expect((requests.last['mix'] as Map)['coarse_aggregate'], 725.2);
     expect(find.textContaining('Fuera del rango observado'), findsNothing);
     expect(find.textContaining('nunca vio'), findsNothing);
-    expect(find.text('Estimación manual · 51,25 MPa'), findsOneWidget);
+    expect(find.text('Estimación manual · 47,80 MPa'), findsOneWidget);
     final decimalComma = jsonEncode(requests.last);
     await tester.enterText(water, '266.3');
     await calculate();
     expect(jsonEncode(requests.last), decimalComma);
-    expect(jsonDecode(saved!) as List, hasLength(4));
+    expect(jsonDecode(saved!) as List, hasLength(5));
 
     for (final invalid in ['', '-1', '522,,2', '522.2,3']) {
       await tester.enterText(water, invalid);
@@ -248,6 +250,38 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await mountPage();
     await tester.pumpAndSettle();
-    expect(find.text('51,25 MPa'), findsNWidgets(4));
+    expect(find.text('51,25 MPa'), findsNWidgets(2));
+    expect(find.text('47,80 MPa'), findsNWidgets(2));
+    final estimateCalls = paths.where((path) => path == '/estimate').length;
+    Future<void> openRow(
+      Finder row,
+      String expectedWater,
+      String expectedGravel,
+    ) async {
+      await tester.ensureVisible(row);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.text('Detalle de la estimación'), findsOneWidget);
+      expect(find.text('Dosificación para 1 m³'), findsOneWidget);
+      expect(find.text(expectedWater), findsOneWidget);
+      expect(find.text(expectedGravel), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+
+    await openRow(find.text('47,80 MPa').first, '266,3 L', '725,2 kg');
+    await openRow(find.text('51,25 MPa').last, '162 L', '1055 kg');
+    final old = find.text('20,00 MPa');
+    await tester.ensureVisible(old);
+    await tester.tap(old);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Dosificación no guardada en este registro'),
+      findsOneWidget,
+    );
+    expect(
+      paths.where((path) => path == '/estimate'),
+      hasLength(estimateCalls),
+    );
   });
 }

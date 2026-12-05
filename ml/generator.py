@@ -29,15 +29,24 @@ def send(url, record, token):
     try:
         with OPENER.open(request, timeout=75) as response:
             prediction = json.load(response)
-            print(f"{prediction['time']} | {prediction['mpa']:.2f} MPa", flush=True)
+            return "válido", f"{prediction['time']} | {prediction['mpa']:.2f} MPa"
     except HTTPError as error:
-        if 300 <= error.code < 400:
-            raise SystemExit("Usa la URL directa del servicio, sin redirecciones.")
-        if error.code == 401:
-            raise SystemExit("Revisa CONCRETO_API_TOKEN en esta terminal.")
-        if error.code >= 500:
-            raise
-        print(f"HTTP {error.code} | {json.load(error)['error']}", flush=True)
+        with error:
+            if 300 <= error.code < 400:
+                raise SystemExit("Usa la URL directa del servicio, sin redirecciones.")
+            if error.code in (401, 403):
+                raise SystemExit("El servicio rechazó la autenticación del generador.")
+            if error.code >= 500 or error.code == 429:
+                raise
+            if error.code != 422:
+                raise SystemExit(f"El servicio rechazó la solicitud (HTTP {error.code}).")
+            try:
+                reason = json.load(error).get("error")
+            except (ValueError, AttributeError, OSError):
+                reason = None
+            if not isinstance(reason, str) or token in reason:
+                reason = "El servicio rechazó la validación de la mezcla."
+            return "rechazado", f"HTTP 422 | {reason}"
 
 
 def run(args):
@@ -62,11 +71,12 @@ def run(args):
                 mix["water"] = -1
             pending = {"id": str(uuid4()), "mix": mix, "interval": args.interval}
         try:
-            send(args.url, pending, token)
+            status, detail = send(args.url, pending, token)
             pending = None
             sent += 1
-        except (URLError, TimeoutError, OSError) as error:
-            print(f"Conexión interrumpida, se reintentará el mismo registro: {error}", flush=True)
+            print(f"Envío {sent} {status} | {detail}", flush=True)
+        except (URLError, TimeoutError, OSError, ValueError):
+            print("Conexión interrumpida. Se reintentará el mismo registro.", flush=True)
         if not args.count or sent < args.count:
             time.sleep(max(0, args.interval - (time.monotonic() - start)))
 

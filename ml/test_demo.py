@@ -1,5 +1,6 @@
 """Exercise the real service and generator over HTTP with a temporary database."""
 import csv
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -19,12 +20,21 @@ import joblib
 import pandas as pd
 
 from config import api_token
+from generator import send
 from server import PredictionError, predict_strength, validate
 
 ROOT = Path(__file__).resolve().parent
 
 
 class DemoTest(unittest.TestCase):
+    def test_rejected_send_without_json_still_counts_as_rejected(self):
+        with patch("generator.OPENER.open", side_effect=HTTPError(
+            "http://127.0.0.1/simulate", 422, "Unprocessable Content", None, BytesIO(b"error"),
+        )):
+            status, detail = send("http://127.0.0.1", {}, "test-token")
+        self.assertEqual(status, "rechazado")
+        self.assertIn("HTTP 422", detail)
+
     def test_token_environment_overrides_dotenv(self):
         with TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
             path = Path(temp) / ".env"
@@ -60,6 +70,7 @@ class DemoTest(unittest.TestCase):
             token = secrets.token_urlsafe(32)
             environment["CONCRETO_API_TOKEN"] = token
             environment["TOMORROW_API_KEY"] = ""
+            environment["PYTHONIOENCODING"] = "utf-8"
 
             def call(path, data=None, token=None):
                 headers = {"Content-Type": "application/json"}
@@ -85,7 +96,7 @@ class DemoTest(unittest.TestCase):
                 return subprocess.Popen([
                     sys.executable, str(ROOT / "generator.py"), "--url", base,
                     "--interval", "5", "--seed", "42", *options,
-                ], env=environment, cwd=temp)
+                ], env=environment, cwd=temp, stdout=subprocess.PIPE, text=True, encoding="utf-8")
 
             command = [
                 sys.executable, str(ROOT / "server.py"), "--port", str(port),
@@ -162,23 +173,33 @@ class DemoTest(unittest.TestCase):
                 self.assertEqual(call("/predict", record, token), prediction)
                 self.assertEqual(len(call("/state", token=token)["history"]), 1)
 
-                with generator("--count", "3") as original:
-                    self.assertEqual(original.wait(timeout=18), 0)
-                state = call("/state", token=token)
-                self.assertEqual(state["generator"]["state"], "running")
-                simulations = [entry for entry in state["history"] if entry["source"] == "simulated"]
-                self.assertEqual(len({entry["id"] for entry in simulations}), 3)
+                with generator("--count", "3", "--invalid-at", "2") as original:
+                    try:
+                        wait_for(lambda state: state["generator"]["state"] == "running")
+                        first = call("/demo")
+                        self.assertEqual(len(first["history"]), 1)
+                        wait_for(lambda state: state["generator"]["state"] == "invalid", timeout=8)
+                        rejected = call("/demo")
+                        self.assertIn("Agua", rejected["generator"]["error"])
+                        self.assertEqual(rejected["history"], first["history"])
+                        output, _ = original.communicate(timeout=9)
+                        self.assertEqual(original.returncode, 0)
+                    finally:
+                        if original.poll() is None:
+                            original.terminate()
+                            original.wait(timeout=5)
+                lines = output.splitlines()
+                self.assertEqual(len(lines), 3)
+                for line, label in zip(lines, ("Envío 1 válido", "Envío 2 rechazado", "Envío 3 válido")):
+                    self.assertTrue(line.startswith(label), line)
+                self.assertIn("HTTP 422", lines[1])
                 demo = call("/demo")
-                self.assertEqual(len(demo["history"]), 3)
-                self.assertTrue(all(set(entry) == {"time", "mpa"} for entry in demo["history"]))
-                self.assertTrue(all(entry["time"].endswith("-04:00") for entry in simulations))
-
-                with generator("--count", "1", "--invalid-at", "1") as invalid:
-                    self.assertEqual(invalid.wait(timeout=6), 0)
-                state = call("/state", token=token)
-                self.assertEqual(state["generator"]["state"], "invalid")
-                self.assertIn("Agua", state["generator"]["error"])
-                self.assertEqual(len(state["history"]), 4)
+                self.assertEqual(demo["generator"]["state"], "running")
+                self.assertEqual(len(demo["history"]), 2)
+                self.assertEqual(demo["history"][1], first["history"][0])
+                self.assertNotEqual(demo["history"][0]["time"], first["history"][0]["time"])
+                self.assertTrue(all(set(entry) == {"time", "mpa", "mix"} for entry in demo["history"]))
+                self.assertTrue(all(set(entry["mix"]) == set(model["features"]) for entry in demo["history"]))
                 with self.assertRaises(HTTPError) as response:
                     call("/predict", {"id": str(uuid4()), "mix": {**mix, "age": 2.5}}, token)
                 self.assertEqual(response.exception.code, 422)
@@ -186,10 +207,11 @@ class DemoTest(unittest.TestCase):
 
                 wait_for(lambda state: state["generator"]["state"] == "paused", timeout=15)
                 with generator("--count", "1") as resumed:
-                    self.assertEqual(resumed.wait(timeout=6), 0)
+                    resumed.communicate(timeout=6)
+                    self.assertEqual(resumed.returncode, 0)
                 state = call("/state", token=token)
                 self.assertEqual(state["generator"]["state"], "running")
-                self.assertEqual(len(state["history"]), 5)
+                self.assertEqual(len(state["history"]), 4)
             finally:
                 service.terminate()
                 service.wait(timeout=5)

@@ -5,6 +5,51 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('Lower humidity and more wind concentrate drying factors', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(650, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ComparacionCiudades(
+              edad: 7,
+              origen: const LugarObra('Cochabamba', -17.382, -66.16),
+              consultar: (lat, lon, [hora]) async => lat == -17.382
+                  ? const Clima('2026-12-05 · 12:00', 8, 35, 16, 0.1)
+                  : const Clima('2026-12-05 · 12:00', 4, 60, 4, 0),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Cochabamba tiene 25 puntos porcentuales menos de humedad que Oruro.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Cochabamba · 12:00 · 8 °C · Aire fresco'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('precipitación reportada (0,1 mm/h)'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(
+        'La combinación puede favorecer un secado superficial más rápido',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets(
     'Compares midnight, keeps a valid card and retries only the missing place',
     (tester) async {
@@ -72,7 +117,18 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.textContaining('precipitación prevista en Cochabamba'),
+        find.textContaining('precipitación prevista (0,5 mm/h)'),
+        findsOneWidget,
+      );
+      expect(find.text('Recomendación para el vaciado'), findsOneWidget);
+      expect(
+        find.text(
+          'Oruro tiene 45 puntos porcentuales menos de humedad que Cochabamba.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('no se puede determinar dónde secará más rápido'),
         findsOneWidget,
       );
     },

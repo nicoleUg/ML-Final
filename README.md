@@ -14,7 +14,7 @@ El workflow genera Runner para iOS, copia el código nativo de Core Location y v
 
 ## Estimar resistencia
 
-La app usa el servicio HTTPS de Render. Ingresa las **cantidades para 1 m³ de concreto** en kg para sólidos, L para agua y días para edad. Para el cálculo se aproxima 1 L de agua a 1 kg. Por ejemplo, ingresa **540, 0, 0, 162, 2,5, 1055 y 676** en el orden del formulario y **28 días**. Pulsa **Calcular resistencia**. El historial manual se guarda en el dispositivo.
+La app usa el servicio HTTPS de Render. Ingresa las **cantidades para 1 m³ de concreto** en kg para sólidos, L para agua y días para edad. Para el cálculo se aproxima 1 L de agua a 1 kg. Por ejemplo, ingresa **540, 0, 0, 162, 2,5, 1055 y 676** en el orden del formulario y **28 días**. Pulsa **Calcular resistencia**. El historial manual guarda en el dispositivo la dosificación enviada, la fecha y los MPa. Toca una fila para ver el detalle.
 
 El predictor recibe las cantidades ingresadas. La evaluación documenta la precisión del modelo y los límites de la evidencia fuera de rango. Una instancia gratuita inactiva puede tardar en volver a arrancar. [Límites del plan gratuito de Render](https://render.com/docs/free)
 
@@ -37,11 +37,10 @@ Si ya tienes un `.env`, conserva el existente. Escribe en él el valor de `CONCR
 Abre **Estimar resistencia → Demostración automática** y ejecuta:
 
 ```powershell
-.\.venv\Scripts\python.exe ml\generator.py --url https://concreto-en-obra-api.onrender.com --interval 5 --count 3
-.\.venv\Scripts\python.exe ml\generator.py --url https://concreto-en-obra-api.onrender.com --interval 5 --count 1 --invalid-at 1
+.\.venv\Scripts\python.exe ml\generator.py --url https://concreto-en-obra-api.onrender.com --interval 5 --count 3 --invalid-at 2
 ```
 
-Después de tres simulaciones y un registro inválido, espera al menos 12 segundos para ver **Generador en pausa**. Ejecuta de nuevo el generador sin `--count` para reanudarlo y detenlo con Ctrl+C. Para la demo local, inicia `.\.venv\Scripts\python.exe ml\server.py` y ejecuta el generador sin `--url` para enviar las solicitudes a localhost.
+El segundo envío se rechaza con HTTP 422. La app conserva el primero y después muestra el tercero como el resultado más reciente. Puedes abrir las dos simulaciones para ver sus mezclas. Después del último envío, espera al menos 12 segundos para ver **Generador en pausa**. Ejecuta de nuevo el generador sin `--count` para reanudarlo y detenlo con Ctrl+C. Para la demo local, inicia `.\.venv\Scripts\python.exe ml\server.py` y ejecuta el generador sin `--url` para enviar las solicitudes a localhost.
 
 ## Evaluación de la Ruta A
 

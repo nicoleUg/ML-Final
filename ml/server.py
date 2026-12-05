@@ -161,12 +161,18 @@ def serve(host, port, artifact, database, token):
                         "state": "paused" if stopped else "running" if status == 200 else "invalid",
                     }
                     if status != 200:
-                        generator["error"] = "El generador envió una mezcla inválida." if demo else json.loads(payload).get("error")
+                        generator["error"] = json.loads(payload).get("error") or "La mezcla simulada es inválida."
                 if demo:
                     history = []
                     for (payload,) in simulations:
                         entry = json.loads(payload)
-                        history.append({"mpa": entry["mpa"], "time": entry["time"]})
+                        item = {"mpa": entry["mpa"], "time": entry["time"]}
+                        mix = entry.get("mix")
+                        if isinstance(mix, dict) and all(
+                            type(mix.get(field)) in (int, float) for field in schema["features"]
+                        ):
+                            item["mix"] = {field: mix[field] for field in schema["features"]}
+                        history.append(item)
                     return self.reply(200, {"generator": generator, "history": history})
                 records = db.execute(
                     "SELECT payload FROM events WHERE status=200 ORDER BY rowid DESC LIMIT 30"

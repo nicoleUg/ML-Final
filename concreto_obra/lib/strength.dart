@@ -38,6 +38,65 @@ String predictionTime(Map<String, dynamic> prediction) {
   return '${bolivia.toIso8601String().substring(0, 19).replaceFirst('T', ' ')} (Bolivia)';
 }
 
+void openPrediction(
+  BuildContext context,
+  Map<String, dynamic> entry, {
+  bool simulated = false,
+}) {
+  Navigator.of(context).push<void>(
+    MaterialPageRoute(
+      builder: (_) => PredictionDetail(entry: entry, simulated: simulated),
+    ),
+  );
+}
+
+class PredictionDetail extends StatelessWidget {
+  const PredictionDetail({
+    super.key,
+    required this.entry,
+    required this.simulated,
+  });
+
+  final Map<String, dynamic> entry;
+  final bool simulated;
+
+  @override
+  Widget build(BuildContext context) {
+    final mix = entry['mix'];
+    final hasMix =
+        mix is Map && ingredients.keys.every((key) => mix[key] is num);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Detalle de la estimación')),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            Text(mpa(entry), style: Theme.of(context).textTheme.headlineMedium),
+            Text(predictionTime(entry)),
+            if (simulated) const Text('Simulación'),
+            const SizedBox(height: 16),
+            if (hasMix) ...[
+              Text(
+                'Dosificación para 1 m³',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              for (final field in ingredients.entries)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(field.value),
+                  trailing: Text(
+                    '${mix[field.key].toString().replaceFirst(RegExp(r'\.0$'), '').replaceFirst('.', ',')} ${ingredientUnit(field.key)}',
+                  ),
+                ),
+            ] else
+              const Text('Dosificación no guardada en este registro'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class StrengthPage extends StatefulWidget {
   const StrengthPage({
     super.key,
@@ -130,10 +189,10 @@ class _StrengthPageState extends State<StrengthPage> {
     if (!form.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
     // For exactly 1 m³, quantities are already in kg/m³ using 1 kg/L for water.
-    final mix = {
+    final mix = Map<String, double>.unmodifiable({
       for (final entry in fields.entries)
         entry.key: readNumber(entry.value.text)!,
-    };
+    });
     setState(() {
       sending = true;
       fieldErrors.clear();
@@ -149,8 +208,9 @@ class _StrengthPageState extends State<StrengthPage> {
       );
       if (response['mpa'] is! num) throw const FormatException();
       final entry = {
-        ...response,
+        'mpa': response['mpa'],
         'time': DateTime.now().toUtc().toIso8601String(),
+        'mix': mix,
       };
       await restored;
       if (!mounted) return;
@@ -294,6 +354,8 @@ class _StrengthPageState extends State<StrengthPage> {
                 ListTile(
                   title: Text(mpa(entry)),
                   subtitle: Text(predictionTime(entry)),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => openPrediction(context, entry),
                 ),
             ],
           ),
@@ -323,7 +385,7 @@ class _DemoPageState extends State<DemoPage> {
     super.initState();
     unawaited(refresh());
     timer = Timer.periodic(
-      const Duration(seconds: 5),
+      const Duration(seconds: 2),
       (_) => unawaited(refresh()),
     );
   }
@@ -341,7 +403,7 @@ class _DemoPageState extends State<DemoPage> {
     } catch (_) {
       if (mounted)
         setState(
-          () => error = 'No se pudo consultar la demostración. Se reintentará.',
+          () => error = 'Error de conexión. Se reintentará la consulta.',
         );
     } finally {
       loading = false;
@@ -361,7 +423,7 @@ class _DemoPageState extends State<DemoPage> {
     final generator = data?['generator'] as Map?;
     final status = switch (generator?['state']) {
       'running' => 'Generador activo',
-      'invalid' => 'El generador envió una mezcla inválida.',
+      'invalid' => 'Envío rechazado',
       'paused' => 'Generador en pausa',
       _ => 'Esperando al generador',
     };
@@ -375,17 +437,34 @@ class _DemoPageState extends State<DemoPage> {
               const LinearProgressIndicator()
             else
               Text(error ?? status),
+            if (error == null &&
+                generator?['state'] == 'invalid' &&
+                generator?['error'] is String)
+              Text(generator!['error'] as String),
+            if (error == null &&
+                data != null &&
+                generator?['state'] == 'waiting')
+              const Text(
+                'Desde la computadora, abre la carpeta del proyecto y ejecuta '
+                'python ml/generator.py --url https://concreto-en-obra-api.onrender.com '
+                '--interval 5 con la clave configurada en el entorno local.',
+              ),
             if (history.isNotEmpty)
               Card(
                 child: ListTile(
                   title: Text('Última simulación · ${mpa(history.first)}'),
                   subtitle: Text(predictionTime(history.first)),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () =>
+                      openPrediction(context, history.first, simulated: true),
                 ),
               ),
             for (final entry in history.skip(1))
               ListTile(
-                title: Text(mpa(entry)),
+                title: Text('Simulación · ${mpa(entry)}'),
                 subtitle: Text(predictionTime(entry)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => openPrediction(context, entry, simulated: true),
               ),
           ],
         ),
