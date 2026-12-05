@@ -1,0 +1,46 @@
+[
+  {
+    "trace": "1:3",
+    "measured_mpa": 20.148600000000002,
+    "mix": {
+      "cement": 522.1907680789836,
+      "slag": 0,
+      "fly_ash": 0,
+      "water": 266.3172917202817,
+      "superplasticizer": 0,
+      "coarse_aggregate": 725.1713730903306,
+      "fine_aggregate": 886.3205671104041
+    }
+  },
+  {
+    "trace": "1:4",
+    "measured_mpa": 19.103333333333335,
+    "mix": {
+      "cement": 431.5177154944474,
+      "slag": 0,
+      "fly_ash": 0,
+      "water": 242.4114225277631,
+      "superplasticizer": 0,
+      "coarse_aggregate": 776.7318878900052,
+      "fine_aggregate": 949.3389740877843
+    }
+  },
+  {
+    "trace": "1:5",
+    "measured_mpa": 16.236666666666668,
+    "mix": {
+      "cement": 364.1559064698272,
+      "slag": 0,
+      "fly_ash": 0,
+      "water": 215.06456118103694,
+      "superplasticizer": 0,
+      "coarse_aggregate": 819.3507895571112,
+      "fine_aggregate": 1001.4287427920248
+    }
+  },
+  {
+    "trace": "1:3,5",
+    "measured_mpa": 16.308,
+    "mix": null
+  }
+]
