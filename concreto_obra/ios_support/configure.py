@@ -27,6 +27,11 @@ def configure(project):
     with plist.open("wb") as target:
         plistlib.dump(info, target, sort_keys=False)
     shutil.copyfile(SUPPORT / "AppDelegate.swift", runner / "AppDelegate.swift")
+    shutil.copytree(
+        SUPPORT / "AppIcon.appiconset",
+        runner / "Assets.xcassets" / "AppIcon.appiconset",
+        dirs_exist_ok=True,
+    )
 
 
 def verify(info):
