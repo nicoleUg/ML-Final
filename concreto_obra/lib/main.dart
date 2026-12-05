@@ -108,7 +108,7 @@ class _ClimaObraState extends State<ClimaObra> {
           if (aviso != null) Text(aviso!),
           const SizedBox(height: 24),
           Text(
-            'Clima actual',
+            'Condiciones actuales',
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           Text(gps == null ? ciudad.nombre : 'Mi ubicación'),
@@ -126,9 +126,7 @@ class _ClimaObraState extends State<ClimaObra> {
                     'Se agotó la espera del clima. Pulsa Actualizar clima para reintentar.',
                   );
                 }
-                return const Text(
-                  'El clima no está disponible. Revisa tu conexión e intenta de nuevo.',
-                );
+                return Text(weatherMessage(estado.error));
               }
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -155,21 +153,23 @@ class _ClimaObraState extends State<ClimaObra> {
                         ),
                         ListTile(
                           leading: const Icon(Icons.umbrella_outlined),
-                          title: const Text('Precipitación'),
-                          trailing: Text('${clima.lluvia} mm'),
+                          title: const Text('Intensidad de precipitación'),
+                          trailing: Text('${clima.lluvia} mm/h'),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text('Fuente meteorológica · Open-Meteo'),
+                  const Text('Fuente meteorológica · Tomorrow.io'),
                 ],
               );
             },
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
-            onPressed: () => setState(() => consulta = consultarActual()),
+            onPressed: () => setState(() {
+              consulta = consultarActual();
+            }),
             icon: const Icon(Icons.refresh),
             label: const Text('Actualizar clima'),
           ),

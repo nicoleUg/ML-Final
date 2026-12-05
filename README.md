@@ -2,7 +2,7 @@
 
 App nativa de Flutter para iPhone. Consulta el clima de las nueve capitales departamentales o del punto devuelto por el GPS. Estima la resistencia a compresión en MPa y muestra una demostración automática conectada a un servicio Python en Render.
 
-El clima se consulta al abrir la pantalla, cambiar de ciudad, obtener una ubicación o actualizar. Se muestra la hora del dato en Bolivia. El GPS se solicita al pulsar **Usar mi ubicación** y se limita al uso de la app. El selector manual sigue disponible si se deniega. Las coordenadas se usan para consultar el clima y quedan fuera del historial. [Open-Meteo](https://open-meteo.com/en/docs) · [Coordenadas de GeoNames](https://www.geonames.org/advanced-search.html?continentCode=&country=BO&fclass=P&q=)
+El clima se consulta mediante el backend de Tomorrow.io al abrir la pantalla, cambiar de ciudad, obtener una ubicación o actualizar. Se muestra la hora que entregó el proveedor, convertida a Bolivia. **Planear vaciado** consulta el pronóstico de la misma hora futura para ambos lugares. El GPS se solicita al pulsar **Usar mi ubicación** y el selector manual sigue disponible si se deniega. Las coordenadas quedan fuera del historial. [Condiciones actuales](https://docs.tomorrow.io/reference/realtime-weather) · [Pronóstico horario](https://docs.tomorrow.io/reference/weather-forecast)
 
 ## Compilar e instalar en el iPhone
 
@@ -16,9 +16,11 @@ El workflow genera Runner para iOS, copia el código nativo de Core Location y v
 
 La app usa el servicio HTTPS de Render. Ingresa las **cantidades para 1 m³ de concreto** en kg para sólidos, L para agua y días para edad. Para el cálculo se aproxima 1 L de agua a 1 kg. Por ejemplo, ingresa **540, 0, 0, 162, 2,5, 1055 y 676** en el orden del formulario y **28 días**. Pulsa **Calcular resistencia**. El historial manual se guarda en el dispositivo.
 
-El predictor recibe las cantidades ingresadas y muestra un aviso por cada variable fuera de su rango observado. La precisión fuera de rango sigue sin validarse. Cantidades dentro de los rangos individuales también pueden formar una combinación nueva. Una instancia gratuita inactiva puede tardar en volver a arrancar. [Límites del plan gratuito de Render](https://render.com/docs/free)
+El predictor recibe las cantidades ingresadas. La evaluación documenta la precisión del modelo y los límites de la evidencia fuera de rango. Una instancia gratuita inactiva puede tardar en volver a arrancar. [Límites del plan gratuito de Render](https://render.com/docs/free)
 
 ## Servicio y demostración automática
+
+Agrega `TOMORROW_API_KEY` en **Render → Environment** para el servicio existente. En desarrollo usa la variable de entorno o la entrada de `.env` indicada en `.env.example`. El backend la usa en `POST /weather`. La app envía solo coordenadas, modo y, para pronósticos, la hora solicitada. Las condiciones actuales de más de 30 minutos se descartan. Los pronósticos se seleccionan por hora exacta, sin sustituir un valor ausente por la hora siguiente. Las consultas pueden reutilizar una respuesta meteorológica reciente. [Unidades de Tomorrow.io](https://docs.tomorrow.io/reference/data-layers-core)
 
 Render despliega el Blueprint gratuito desde la rama `render-deploy`. En **Environment → Environment Variables**, configura `CONCRETO_API_TOKEN` para autenticar el generador y las rutas privadas. `POST /estimate` calcula sin credenciales y devuelve MPa y avisos. El servicio limita el tamaño a 8 KiB y aplica límites por cliente y por instancia. `GET /demo` muestra solo resultados sintéticos y el estado del generador. SQLite puede perder la demo al reiniciar la instancia. El modelo se carga del repositorio al arrancar.
 

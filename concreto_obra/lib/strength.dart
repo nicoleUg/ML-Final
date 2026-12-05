@@ -1,13 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'city_comparison.dart';
 import 'device.dart';
+import 'service.dart';
 import 'weather.dart';
+
+export 'service.dart' show renderServiceUrl, requestService, ServiceException;
 
 const ingredients = <String, String>{
   'cement': 'Cemento',
@@ -20,73 +22,11 @@ const ingredients = <String, String>{
   'age': 'Edad de curado',
 };
 
-const renderServiceUrl = 'https://concreto-en-obra-api.onrender.com';
-final renderEndpoint = Uri.parse(renderServiceUrl);
-
-typedef ServiceRequest =
-    Future<Map<String, dynamic>> Function(
-      Uri base,
-      String path, {
-      Map<String, Object>? body,
-    });
-
-class ServiceException implements Exception {
-  const ServiceException(this.message, {this.field});
-  final String message;
-  final String? field;
-
-  static ServiceException fromResponse(int status, Object? details) {
-    final message = details is Map ? details['error'] : null;
-    final field = details is Map ? details['field'] : null;
-    return ServiceException(
-      message is String
-          ? message
-          : 'El servicio de estimación no está disponible ahora. Intenta de nuevo.',
-      field: status == 422 && field is String && ingredients.containsKey(field)
-          ? field
-          : null,
-    );
-  }
-}
-
 String ingredientUnit(String key) => switch (key) {
   'water' => 'L',
   'age' => 'días',
   _ => 'kg',
 };
-
-Future<Map<String, dynamic>> requestService(
-  Uri base,
-  String path, {
-  Map<String, Object>? body,
-}) async {
-  const wait = Duration(seconds: 75);
-  final client = HttpClient()..connectionTimeout = wait;
-  try {
-    final request = await client
-        .openUrl(body == null ? 'GET' : 'POST', base.replace(path: path))
-        .timeout(wait);
-    request.followRedirects = false;
-    if (body != null) {
-      final bytes = utf8.encode(jsonEncode(body));
-      request.headers.contentType = ContentType.json;
-      request.contentLength = bytes.length;
-      request.add(bytes);
-    }
-    final response = await request.close().timeout(wait);
-    final data = await response.transform(utf8.decoder).join().timeout(wait);
-    if (response.statusCode != 200) {
-      final details =
-          response.headers.contentType?.mimeType == 'application/json'
-          ? jsonDecode(data)
-          : null;
-      throw ServiceException.fromResponse(response.statusCode, details);
-    }
-    return jsonDecode(data) as Map<String, dynamic>;
-  } finally {
-    client.close(force: true);
-  }
-}
 
 String mpa(Map<String, dynamic> prediction) =>
     '${(prediction['mpa'] as num).toStringAsFixed(2).replaceFirst('.', ',')} MPa';
@@ -96,25 +36,6 @@ String predictionTime(Map<String, dynamic> prediction) {
     prediction['time'] as String,
   ).toUtc().subtract(const Duration(hours: 4));
   return '${bolivia.toIso8601String().substring(0, 19).replaceFirst('T', ' ')} (Bolivia)';
-}
-
-String predictionDetail(Map<String, dynamic> prediction) {
-  final time = predictionTime(prediction);
-  final outside = prediction['out_of_training_range'];
-  if (outside is List && outside.isNotEmpty) {
-    String number(Object? value) =>
-        value.toString().replaceFirst(RegExp(r'\.0$'), '').replaceAll('.', ',');
-    final lines = outside.whereType<Map>().map(
-      (entry) =>
-          '${entry['label']}: ${number(entry['value'])} ${entry['unit']} '
-          '(observado: ${number(entry['min'])} a ${number(entry['max'])} ${entry['unit']})',
-    );
-    return '$time\nFuera del rango observado. Precisión sin validar.\n${lines.join('\n')}';
-  }
-  final warnings = prediction['below_training_range'];
-  if (warnings is! List || warnings.isEmpty) return time;
-  final names = warnings.map((field) => ingredients[field] ?? field).join(', ');
-  return '$time\nEstimación experimental · $names por debajo del mínimo del modelo.';
 }
 
 class StrengthPage extends StatefulWidget {
@@ -251,7 +172,7 @@ class _StrengthPageState extends State<StrengthPage> {
       }
     } on ServiceException catch (error) {
       if (mounted) {
-        final field = error.field;
+        final field = fieldKeys.containsKey(error.field) ? error.field : null;
         setState(() {
           if (field == null) {
             message = error.message;
@@ -354,11 +275,7 @@ class _StrengthPageState extends State<StrengthPage> {
                 Card(
                   child: ListTile(
                     title: Text('Estimación manual · ${mpa(result!)}'),
-                    subtitle: Text(
-                      '${predictionDetail(result!)}\n'
-                      'Cantidades dentro de los rangos observados también pueden '
-                      'formar una mezcla que el modelo nunca vio.',
-                    ),
+                    subtitle: Text(predictionTime(result!)),
                   ),
                 ),
                 ComparacionCiudades(
@@ -376,7 +293,7 @@ class _StrengthPageState extends State<StrengthPage> {
               for (final entry in history)
                 ListTile(
                   title: Text(mpa(entry)),
-                  subtitle: Text(predictionDetail(entry)),
+                  subtitle: Text(predictionTime(entry)),
                 ),
             ],
           ),

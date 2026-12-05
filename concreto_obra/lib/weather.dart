@@ -1,10 +1,7 @@
-import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter/services.dart';
 
 import 'device.dart';
+import 'service.dart';
 
 enum Ciudad {
   oruro('Oruro', -17.9715, -67.0932),
@@ -33,45 +30,38 @@ class Clima {
   final String hora;
   final num temperatura, humedad, viento, lluvia;
 
-  static Future<Clima> consultar(double latitud, double longitud) async {
-    final url = Uri.https('api.open-meteo.com', '/v1/forecast', {
-      'latitude': latitud.toString(),
-      'longitude': longitud.toString(),
-      'current':
-          'temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation',
-      'timezone': 'America/La_Paz',
-    });
-    const espera = Duration(seconds: 12);
-    final cliente = HttpClient()..connectionTimeout = espera;
-    try {
-      final solicitud = await cliente.getUrl(url).timeout(espera);
-      final respuesta = await solicitud.close().timeout(espera);
-      if (respuesta.statusCode != HttpStatus.ok) {
-        throw const HttpException(
-          'El servicio meteorológico no respondió correctamente.',
-        );
-      }
-      final texto = await respuesta
-          .transform(utf8.decoder)
-          .join()
-          .timeout(espera);
-      final datos = jsonDecode(texto) as Map<String, dynamic>;
-      final actual = datos['current'] as Map<String, dynamic>;
-      return Clima(
-        (actual['time'] as String).replaceFirst('T', ' · '),
-        actual['temperature_2m'] as num,
-        actual['relative_humidity_2m'] as num,
-        actual['wind_speed_10m'] as num,
-        actual['precipitation'] as num,
-      );
-    } finally {
-      cliente.close(force: true);
-    }
+  static Future<Clima> consultar(
+    double latitud,
+    double longitud, [
+    DateTime? hora,
+  ]) async {
+    final data = await requestService(
+      renderEndpoint,
+      '/weather',
+      body: {
+        'mode': hora == null ? 'current' : 'hourly',
+        'latitude': latitud,
+        'longitude': longitud,
+        if (hora != null) 'at': hora.toUtc().toIso8601String(),
+      },
+    );
+    final local = data['time_bolivia'] as String;
+    return Clima(
+      local.substring(0, 16).replaceFirst('T', ' · '),
+      data['temperature_c'] as num,
+      data['humidity_pct'] as num,
+      data['wind_kmh'] as num,
+      data['precipitation_mmh'] as num,
+    );
   }
 }
 
 typedef ConsultarClima =
-    Future<Clima> Function(double latitud, double longitud);
+    Future<Clima> Function(double latitud, double longitud, [DateTime? hora]);
+
+String weatherMessage(Object? error) => error is ServiceException
+    ? error.message
+    : 'No se pudo consultar el clima. Reintenta.';
 
 class LugarObra {
   const LugarObra(this.nombre, this.latitud, this.longitud);

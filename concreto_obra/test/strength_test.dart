@@ -127,7 +127,7 @@ void main() {
       MaterialApp(
         home: StrengthPage(
           request: request,
-          consultarClima: (latitude, longitude) async {
+          consultarClima: (latitude, longitude, [hora]) async {
             locations.add((latitude, longitude));
             return latitude == -18.1
                 ? const Clima('2026-12-04 · 12:00', 17, 20, 25, 0)
@@ -167,6 +167,14 @@ void main() {
     expect((requests.first['mix'] as Map)['water'], 162);
     expect(find.text('Estimación manual · 51,25 MPa'), findsOneWidget);
     expect(locations, [(-17.9715, -67.0932), (-16.5, -68.15)]);
+    await tester.ensureVisible(find.text('Planear vaciado'));
+    await tester.tap(find.text('Planear vaciado'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pronóstico horario'), findsOneWidget);
+    expect(paths, ['/estimate']);
+    await tester.ensureVisible(find.text('Ahora'));
+    await tester.tap(find.text('Ahora'));
+    await tester.pumpAndSettle();
     allowGps = false;
     await tester.ensureVisible(find.text('Usar mi ubicación en A'));
     await tester.tap(find.text('Usar mi ubicación en A'));
@@ -202,7 +210,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(4), '2,5');
     await tester.enterText(find.byType(TextFormField).first, '522.2');
     await tester.pump();
-    expect(find.text('Comparar clima'), findsNothing);
+    expect(find.text('Comparar clima para esta mezcla'), findsNothing);
     await calculate();
     expect(jsonDecode(jsonEncode(requests.last))['mix']['cement'], 522.2);
     expect((requests.last['mix'] as Map)['superplasticizer'], 2.5);
@@ -213,8 +221,8 @@ void main() {
     await calculate();
     expect((requests.last['mix'] as Map)['water'], 266.3);
     expect((requests.last['mix'] as Map)['coarse_aggregate'], 725.2);
-    expect(find.textContaining('Agua: 266,3 L'), findsWidgets);
-    expect(find.textContaining('Grava: 725,2 kg'), findsWidgets);
+    expect(find.textContaining('Fuera del rango observado'), findsNothing);
+    expect(find.textContaining('nunca vio'), findsNothing);
     expect(find.text('Estimación manual · 51,25 MPa'), findsOneWidget);
     final decimalComma = jsonEncode(requests.last);
     await tester.enterText(water, '266.3');

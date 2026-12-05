@@ -13,3 +13,5 @@ services:
         value: "3.12.15"
       - key: CONCRETO_API_TOKEN
         sync: false
+      - key: TOMORROW_API_KEY
+        sync: false

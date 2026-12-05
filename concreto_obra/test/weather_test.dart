@@ -30,7 +30,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: ClimaObra(
-          consultar: (lat, lon) async {
+          consultar: (lat, lon, [hora]) async {
             queries.add((lat, lon));
             return const Clima('2026-12-03 · 14:30', 21, 50, 8, 0);
           },
@@ -69,7 +69,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: ClimaObra(
-          consultar: (lat, lon) async {
+          consultar: (lat, lon, [hora]) async {
             queries.add((lat, lon));
             if ((lat, lon) == point) return gpsWeather.future;
             return const Clima('2026-12-03 · 14:30', 21, 50, 8, 0);

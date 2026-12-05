@@ -59,6 +59,7 @@ class DemoTest(unittest.TestCase):
                            if key not in ("RENDER", "CONCRETO_API_TOKEN")}
             token = secrets.token_urlsafe(32)
             environment["CONCRETO_API_TOKEN"] = token
+            environment["TOMORROW_API_KEY"] = ""
 
             def call(path, data=None, token=None):
                 headers = {"Content-Type": "application/json"}
@@ -95,6 +96,11 @@ class DemoTest(unittest.TestCase):
             try:
                 wait_for(lambda state: state["generator"]["state"] == "waiting")
                 self.assertEqual(call("/health"), {"status": "ok"})
+                with self.assertRaises(HTTPError) as unavailable:
+                    call("/weather", {"mode": "current", "latitude": -17.382, "longitude": -66.16})
+                self.assertEqual(unavailable.exception.code, 503)
+                self.assertEqual(json.load(unavailable.exception)["code"], "weather_not_configured")
+                unavailable.exception.close()
                 self.assertEqual(len(call("/curing-designs")["designs"]), 8)
                 comparison = {"design": "I_II_objetivo", "age_days": 28,
                               "regime_a": "10c_50rh", "regime_b": "20c_50rh"}

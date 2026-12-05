@@ -15,8 +15,9 @@ from uuid import UUID
 import joblib
 import pandas as pd
 
-from config import api_token
+from config import api_token, setting
 from curing import CuringCatalog
+from weather import TomorrowWeather, WeatherError
 
 ROOT = Path(__file__).resolve().parent
 BOLIVIA = timezone(timedelta(hours=-4))
@@ -96,6 +97,7 @@ def predict_strength(model, mix):
 def serve(host, port, artifact, database, token):
     model = joblib.load(artifact)
     curing = CuringCatalog()
+    weather = TomorrowWeather(setting("TOMORROW_API_KEY"))
     schema = {key: model[key] for key in ("features", "ranges", "model", "version")}
     behind_render = os.environ.get("RENDER") == "true"
     window = None
@@ -219,6 +221,11 @@ def serve(host, port, artifact, database, token):
                     return
                 if self.path == "/compare-curing":
                     return self.reply(*curing.compare(request))
+                if self.path == "/weather":
+                    try:
+                        return self.reply(200, weather.get(request))
+                    except WeatherError as error:
+                        return self.reply(error.status, error.payload())
                 try:
                     result = predict_strength(model, request.get("mix"))
                 except MixValidationError as error:
@@ -228,7 +235,7 @@ def serve(host, port, artifact, database, token):
                 self.reply(200, result)
 
             def do_POST(self):
-                if self.path in ("/estimate", "/compare-curing"):
+                if self.path in ("/estimate", "/compare-curing", "/weather"):
                     return self.public_request()
                 sources = {"/predict": "manual", "/simulate": "simulated"}
                 source = sources.get(self.path)
