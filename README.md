@@ -16,7 +16,7 @@ El workflow genera Runner para iOS, copia el código nativo de Core Location y v
 
 La app usa el servicio HTTPS de Render. Ingresa las **cantidades para 1 m³ de concreto** en kg para sólidos, L para agua y días para edad. Para el cálculo se aproxima 1 L de agua a 1 kg. Por ejemplo, ingresa **540, 0, 0, 162, 2,5, 1055 y 676** en el orden del formulario y **28 días**. Pulsa **Calcular resistencia**. El historial manual se guarda en el dispositivo.
 
-**Probar agregados por debajo del mínimo** habilita una estimación experimental cuando el agregado grueso o fino queda por debajo del rango del modelo. El servicio valida el resto de las cantidades. Una instancia gratuita inactiva puede tardar en volver a arrancar. [Límites del plan gratuito de Render](https://render.com/docs/free)
+El predictor recibe las cantidades ingresadas y muestra un aviso por cada variable fuera de su rango observado. La precisión fuera de rango sigue sin validarse. Cantidades dentro de los rangos individuales también pueden formar una combinación nueva. Una instancia gratuita inactiva puede tardar en volver a arrancar. [Límites del plan gratuito de Render](https://render.com/docs/free)
 
 ## Servicio y demostración automática
 
@@ -42,6 +42,8 @@ Abre **Estimar resistencia → Demostración automática** y ejecuta:
 Después de tres simulaciones y un registro inválido, espera al menos 12 segundos para ver **Generador en pausa**. Ejecuta de nuevo el generador sin `--count` para reanudarlo y detenlo con Ctrl+C. Para la demo local, inicia `.\.venv\Scripts\python.exe ml\server.py` y ejecuta el generador sin `--url` para enviar las solicitudes a localhost.
 
 ## Evaluación de la Ruta A
+
+La [verificación del modelo desplegado](ml/INFERENCIA.md) reproduce sus métricas sobre mezclas reservadas, compara con la mediana del entrenamiento y distingue los resultados exploratorios fuera de rango.
 
 Después de calcular en **Estimar resistencia**, **Comparar clima para esta mezcla** muestra condiciones meteorológicas de dos ubicaciones para orientar el vaciado. La estimación en MPa depende de la dosificación y la edad. El [informe del piloto UC Davis / Caltrans](ml/CURADO.md) conserva los resultados de investigación y la evaluación por familia.
 

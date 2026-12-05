@@ -35,25 +35,16 @@ class ServiceException implements Exception {
   final String message;
   final String? field;
 
-  static ServiceException fromResponse(int status, Object? message) {
-    if (status == 422 && message is String) {
-      final range = RegExp(
-        r'^([a-z_]+) debe estar entre (\d+(?:\.\d+)?) y (\d+(?:\.\d+)?)\.$',
-      ).firstMatch(message);
-      if (range != null && ingredients.containsKey(range[1])) {
-        final field = range[1]!;
-        final low = range[2]!.replaceAll('.', ',');
-        final high = range[3]!.replaceAll('.', ',');
-        return ServiceException(
-          '${ingredients[field]}: ingresa entre $low y $high ${ingredientUnit(field)}.',
-          field: field,
-        );
-      }
-    }
+  static ServiceException fromResponse(int status, Object? details) {
+    final message = details is Map ? details['error'] : null;
+    final field = details is Map ? details['field'] : null;
     return ServiceException(
-      status < 500 && message is String
+      message is String
           ? message
           : 'El servicio de estimación no está disponible ahora. Intenta de nuevo.',
+      field: status == 422 && field is String && ingredients.containsKey(field)
+          ? field
+          : null,
     );
   }
 }
@@ -89,8 +80,7 @@ Future<Map<String, dynamic>> requestService(
           response.headers.contentType?.mimeType == 'application/json'
           ? jsonDecode(data)
           : null;
-      final message = details is Map ? details['error'] : null;
-      throw ServiceException.fromResponse(response.statusCode, message);
+      throw ServiceException.fromResponse(response.statusCode, details);
     }
     return jsonDecode(data) as Map<String, dynamic>;
   } finally {
@@ -110,6 +100,17 @@ String predictionTime(Map<String, dynamic> prediction) {
 
 String predictionDetail(Map<String, dynamic> prediction) {
   final time = predictionTime(prediction);
+  final outside = prediction['out_of_training_range'];
+  if (outside is List && outside.isNotEmpty) {
+    String number(Object? value) =>
+        value.toString().replaceFirst(RegExp(r'\.0$'), '').replaceAll('.', ',');
+    final lines = outside.whereType<Map>().map(
+      (entry) =>
+          '${entry['label']}: ${number(entry['value'])} ${entry['unit']} '
+          '(observado: ${number(entry['min'])} a ${number(entry['max'])} ${entry['unit']})',
+    );
+    return '$time\nFuera del rango observado. Precisión sin validar.\n${lines.join('\n')}';
+  }
   final warnings = prediction['below_training_range'];
   if (warnings is! List || warnings.isEmpty) return time;
   final names = warnings.map((field) => ingredients[field] ?? field).join(', ');
@@ -146,7 +147,6 @@ class _StrengthPageState extends State<StrengthPage> {
   Map<String, dynamic>? result;
   int? edadEstimada;
   bool sending = false;
-  bool allowLowAggregates = false;
   String? message;
   final fieldErrors = <String, String>{};
 
@@ -224,7 +224,7 @@ class _StrengthPageState extends State<StrengthPage> {
       final response = await widget.request(
         renderEndpoint,
         '/estimate',
-        body: {'mix': mix, 'allow_low_aggregates': allowLowAggregates},
+        body: {'mix': mix},
       );
       if (response['mpa'] is! num) throw const FormatException();
       final entry = {
@@ -339,17 +339,6 @@ class _StrengthPageState extends State<StrengthPage> {
                     errorMaxLines: 3,
                   ),
                 ),
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                value: allowLowAggregates,
-                onChanged: sending
-                    ? null
-                    : (value) {
-                        setState(() => allowLowAggregates = value ?? false);
-                        invalidateEstimate();
-                      },
-                title: const Text('Probar agregados por debajo del mínimo'),
-              ),
               FilledButton(
                 onPressed: sending ? null : predict,
                 child: Text(sending ? 'Calculando…' : 'Calcular resistencia'),
@@ -365,7 +354,11 @@ class _StrengthPageState extends State<StrengthPage> {
                 Card(
                   child: ListTile(
                     title: Text('Estimación manual · ${mpa(result!)}'),
-                    subtitle: Text(predictionDetail(result!)),
+                    subtitle: Text(
+                      '${predictionDetail(result!)}\n'
+                      'Cantidades dentro de los rangos observados también pueden '
+                      'formar una mezcla que el modelo nunca vio.',
+                    ),
                   ),
                 ),
                 ComparacionCiudades(

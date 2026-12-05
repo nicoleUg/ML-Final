@@ -22,7 +22,7 @@ FEATURES = ["cement", "slag", "fly_ash", "water", "superplasticizer",
 SEED = 42
 
 
-def train(source):
+def data_split(source):
     data = pd.read_excel(source, engine="xlrd")
     data.columns = [*FEATURES, "strength"]
     x, y = data[FEATURES], data["strength"]
@@ -32,6 +32,11 @@ def train(source):
         n_splits=1, test_size=0.2, random_state=SEED
     ).split(x, y, groups))
     assert set(groups.iloc[train_idx]).isdisjoint(groups.iloc[test_idx])
+    return x, y, groups, train_idx, test_idx
+
+
+def train(source):
+    x, y, groups, train_idx, test_idx = data_split(source)
     x_train, y_train = x.iloc[train_idx], y.iloc[train_idx]
     x_test, y_test = x.iloc[test_idx], y.iloc[test_idx]
     candidates = {

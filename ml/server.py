@@ -23,25 +23,74 @@ BOLIVIA = timezone(timedelta(hours=-4))
 MAX_BODY_BYTES = 8192
 ESTIMATES_PER_MINUTE = 120
 ESTIMATES_PER_CLIENT = 12
+MATERIALS = {
+    "cement": ("Cemento", "kg"),
+    "slag": ("Escoria", "kg"),
+    "fly_ash": ("Ceniza volante", "kg"),
+    "water": ("Agua", "L"),
+    "superplasticizer": ("Superplastificante", "kg"),
+    "coarse_aggregate": ("Grava", "kg"),
+    "fine_aggregate": ("Arena", "kg"),
+    "age": ("Edad de curado", "días"),
+}
 
 
-def validate(mix, ranges, allow_low_aggregates=False):
-    if not isinstance(mix, dict) or mix.keys() != ranges.keys():
-        raise ValueError("Incluye exactamente los ocho campos de la mezcla.")
-    below_training_range = []
-    for field, (low, high) in ranges.items():
+class MixValidationError(ValueError):
+    def __init__(self, message, field=None):
+        super().__init__(message)
+        self.field = field
+
+    def payload(self):
+        return {"error": str(self), **({"field": self.field} if self.field else {})}
+
+
+class PredictionError(RuntimeError):
+    pass
+
+
+def validate(mix, features):
+    if not isinstance(mix, dict) or mix.keys() != set(features):
+        raise MixValidationError("Incluye exactamente los ocho campos de la mezcla.")
+    for field in features:
         value = mix[field]
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise ValueError(f"{field} debe estar entre {low:g} y {high:g}.")
-        if low <= value <= high:
-            continue
-        if allow_low_aggregates and field in ("coarse_aggregate", "fine_aggregate") and 0 <= value < low:
-            below_training_range.append(field)
-            continue
-        raise ValueError(f"{field} debe estar entre {low:g} y {high:g}.")
-    if not float(mix["age"]).is_integer():
-        raise ValueError("La edad debe expresarse en días enteros.")
-    return below_training_range
+        try:
+            valid = type(value) in (int, float) and math.isfinite(value) and value >= 0
+        except OverflowError:
+            valid = False
+        label, unit = MATERIALS[field]
+        if not valid:
+            raise MixValidationError(f"{label}: ingresa un número finito y no negativo en {unit}.", field)
+    if mix["age"] <= 0 or mix["age"] % 1 != 0:
+        raise MixValidationError("Ingresa una edad en días enteros mayor que cero.", "age")
+
+
+def predict_strength(model, mix):
+    features = model["features"]
+    validate(mix, features)
+    frame = pd.DataFrame([mix], columns=features)
+    try:
+        mpa = float(model["pipeline"].predict(frame)[0])
+    except (ValueError, OverflowError, FloatingPointError) as error:
+        raise PredictionError("El modelo no pudo calcular una resistencia para estos valores.") from error
+    if not math.isfinite(mpa):
+        raise PredictionError("El modelo no pudo calcular una resistencia finita.")
+    warnings = []
+    for field, (low, high) in model["ranges"].items():
+        value = mix[field]
+        if not low <= value <= high:
+            label, unit = MATERIALS[field]
+            warnings.append({"field": field, "label": label, "value": value,
+                             "unit": unit, "min": low, "max": high})
+    result = {"mpa": round(mpa, 3)}
+    if warnings:
+        result["out_of_training_range"] = warnings
+        # Older clients only display low-aggregate warnings.
+        legacy = [item["field"] for item in warnings
+                  if item["field"] in ("coarse_aggregate", "fine_aggregate")
+                  and item["value"] < item["min"]]
+        if legacy:
+            result["below_training_range"] = legacy
+    return result
 
 
 def serve(host, port, artifact, database, token):
@@ -52,17 +101,6 @@ def serve(host, port, artifact, database, token):
     window = None
     remaining = ESTIMATES_PER_MINUTE
     client_counts = {}
-
-    def estimate(mix, allow_low):
-        warnings = validate(mix, schema["ranges"], allow_low_aggregates=allow_low)
-        frame = pd.DataFrame([mix], columns=schema["features"])
-        mpa = float(model["pipeline"].predict(frame)[0])
-        if not math.isfinite(mpa):
-            raise RuntimeError("La predicción no es finita.")
-        result = {"mpa": round(mpa, 3)}
-        if warnings:
-            result["below_training_range"] = warnings
-        return result
 
     with sqlite3.connect(database) as db:
         db.execute("""
@@ -182,9 +220,11 @@ def serve(host, port, artifact, database, token):
                 if self.path == "/compare-curing":
                     return self.reply(*curing.compare(request))
                 try:
-                    result = estimate(request.get("mix"), request.get("allow_low_aggregates") is True)
-                except ValueError as error:
-                    return self.reply(422, {"error": str(error)})
+                    result = predict_strength(model, request.get("mix"))
+                except MixValidationError as error:
+                    return self.reply(422, error.payload())
+                except PredictionError as error:
+                    return self.reply(503, {"error": str(error)})
                 self.reply(200, result)
 
             def do_POST(self):
@@ -215,14 +255,13 @@ def serve(host, port, artifact, database, token):
                     if source == "simulated" and (type(interval) is not int or not 4 <= interval <= 10):
                         raise ValueError("El intervalo debe ser un entero entre 4 y 10 segundos.")
                     mix = request.get("mix")
-                    result.update(estimate(
-                        mix,
-                        source == "manual" and request.get("allow_low_aggregates") is True,
-                    ))
+                    result.update(predict_strength(model, mix))
                     result.update(mix=mix, model=schema["model"], version=schema["version"])
                 except ValueError as error:
                     status = 422
                     result["error"] = str(error)
+                except PredictionError as error:
+                    return self.reply(503, {"error": str(error)})
                 with db:
                     db.execute("INSERT INTO events VALUES (?, ?, ?, ?, ?, ?)", (
                         key, source, status, json.dumps(result), now.timestamp(),

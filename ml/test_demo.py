@@ -10,13 +10,16 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
+import joblib
+import pandas as pd
+
 from config import api_token
-from server import validate
+from server import PredictionError, predict_strength, validate
 
 ROOT = Path(__file__).resolve().parent
 
@@ -31,17 +34,20 @@ class DemoTest(unittest.TestCase):
                 os.environ["CONCRETO_API_TOKEN"] = "environment-value"
                 self.assertEqual(api_token(), "environment-value")
 
-    def test_low_aggregates_require_explicit_opt_in(self):
-        ranges = {"coarse_aggregate": (801, 1125), "fine_aggregate": (594, 992.6),
-                  "water": (121.75, 246.9), "age": (1, 365)}
-        mix = {"coarse_aggregate": 750, "fine_aggregate": 500, "water": 150, "age": 28}
-        with self.assertRaises(ValueError):
-            validate(mix, ranges)
-        self.assertEqual(validate(mix, ranges, allow_low_aggregates=True),
-                         ["coarse_aggregate", "fine_aggregate"])
-        for field, invalid in (("coarse_aggregate", -1), ("fine_aggregate", 1000), ("water", 100)):
+    def test_validation_and_numerical_failure(self):
+        mix = {"coarse_aggregate": 725.2, "water": 266.3, "age": 28, "slag": 0}
+        validate(mix, list(mix))
+        for field, invalid in (("coarse_aggregate", -1), ("water", "266.3"),
+                               ("water", float("nan")), ("water", float("inf")),
+                               ("water", True), ("age", 0), ("age", 7.5)):
             with self.assertRaises(ValueError):
-                validate({**mix, field: invalid}, ranges, allow_low_aggregates=True)
+                validate({**mix, field: invalid}, list(mix))
+        with patch("server.pd.DataFrame") as frame:
+            model = {"features": list(mix), "pipeline": Mock()}
+            model["pipeline"].predict.return_value = [float("nan")]
+            with self.assertRaises(PredictionError):
+                predict_strength(model, mix)
+            frame.assert_called_once_with([mix], columns=list(mix))
 
     def test_manual_stream_invalid_pause_resume(self):
         with TemporaryDirectory() as temp, socket.socket() as reservation:
@@ -117,8 +123,20 @@ class DemoTest(unittest.TestCase):
                     call("/estimate", {"padding": "0" * 8192})
                 self.assertEqual(oversized.exception.code, 413)
                 oversized.exception.close()
-                low = {"mix": {**mix, "coarse_aggregate": 750}, "allow_low_aggregates": True}
-                self.assertEqual(call("/estimate", low)["below_training_range"], ["coarse_aggregate"])
+                outside = {**mix, "water": 266.3, "coarse_aggregate": 725.2}
+                result = call("/estimate", {"mix": outside})
+                self.assertEqual(call("/estimate", {"mix": outside, "allow_low_aggregates": False}), result)
+                model = joblib.load(ROOT / "artifacts" / "model.joblib")
+                direct = model["pipeline"].predict(pd.DataFrame([outside], columns=model["features"]))[0]
+                self.assertEqual(result["mpa"], round(float(direct), 3))
+                self.assertEqual([(w["field"], w["value"], w["unit"]) for w in result["out_of_training_range"]],
+                                 [("water", 266.3, "L"), ("coarse_aggregate", 725.2, "kg")])
+                for value, status in ((-1, 422), (1e100, 503)):
+                    with self.assertRaises(HTTPError) as rejected:
+                        call("/estimate", {"mix": {**outside, "water": value}})
+                    self.assertEqual(rejected.exception.code, status)
+                    self.assertNotIn("mpa", json.load(rejected.exception))
+                    rejected.exception.close()
                 self.assertEqual(call("/state", token=token)["history"], [])
                 self.assertEqual(call("/demo")["history"], [])
                 for _ in range(25):
@@ -153,7 +171,7 @@ class DemoTest(unittest.TestCase):
                     self.assertEqual(invalid.wait(timeout=6), 0)
                 state = call("/state", token=token)
                 self.assertEqual(state["generator"]["state"], "invalid")
-                self.assertIn("water", state["generator"]["error"])
+                self.assertIn("Agua", state["generator"]["error"])
                 self.assertEqual(len(state["history"]), 4)
                 with self.assertRaises(HTTPError) as response:
                     call("/predict", {"id": str(uuid4()), "mix": {**mix, "age": 2.5}}, token)

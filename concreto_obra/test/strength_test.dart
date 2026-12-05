@@ -22,7 +22,10 @@ void main() {
       request.response.statusCode = 422;
       request.response.headers.contentType = ContentType.json;
       request.response.write(
-        jsonEncode({'error': 'water debe estar entre 121.75 y 246.9.'}),
+        jsonEncode({
+          'error': 'Agua: ingresa un número finito.',
+          'field': 'water',
+        }),
       );
       await request.response.close();
       return (request.contentLength, bytes);
@@ -45,7 +48,7 @@ void main() {
             .having(
               (error) => error.message,
               'mensaje',
-              'Agua: ingresa entre 121,75 y 246,9 L.',
+              'Agua: ingresa un número finito.',
             )
             .having((error) => error.field, 'campo', 'water'),
       ),
@@ -98,16 +101,25 @@ void main() {
       }
       expect(path, '/estimate');
       requests.add(body!);
-      if ((body['mix'] as Map)['water'] == 266.3) {
-        throw ServiceException.fromResponse(
-          422,
-          'water debe estar entre 121.75 y 246.9.',
-        );
-      }
       return {
         'mpa': 51.25,
-        if (body['allow_low_aggregates'] == true)
-          'below_training_range': ['coarse_aggregate'],
+        if ((body['mix'] as Map)['water'] == 266.3)
+          'out_of_training_range': [
+            {
+              'label': 'Agua',
+              'value': 266.3,
+              'unit': 'L',
+              'min': 121.75,
+              'max': 246.9,
+            },
+            {
+              'label': 'Grava',
+              'value': 725.2,
+              'unit': 'kg',
+              'min': 801,
+              'max': 1125,
+            },
+          ],
       };
     }
 
@@ -138,6 +150,7 @@ void main() {
       'Clave de acceso del servicio en línea',
       'Conectar',
       'Volumen del lote',
+      'Probar agregados por debajo del mínimo',
     ]) {
       expect(find.text(label), findsNothing);
     }
@@ -193,29 +206,21 @@ void main() {
     await calculate();
     expect(jsonDecode(jsonEncode(requests.last))['mix']['cement'], 522.2);
     expect((requests.last['mix'] as Map)['superplasticizer'], 2.5);
-    await tester.enterText(find.byType(TextFormField).at(5), '750');
-    await tester.tap(find.byType(CheckboxListTile));
-    await calculate();
-    expect(requests.last['allow_low_aggregates'], isTrue);
-    expect(find.textContaining('Estimación experimental'), findsWidgets);
-    expect(jsonDecode(saved!) as List, hasLength(3));
-    expect(paths, ['/estimate', '/estimate', '/estimate']);
+    await tester.enterText(find.byType(TextFormField).at(5), '725,2');
     final water = find.byType(TextFormField).at(3);
     await tester.ensureVisible(water);
     await tester.enterText(water, '266,3');
     await calculate();
     expect((requests.last['mix'] as Map)['water'], 266.3);
-    expect(requests.last['allow_low_aggregates'], isTrue);
-    expect(
-      tester
-          .widget<TextField>(
-            find.descendant(of: water, matching: find.byType(TextField)),
-          )
-          .decoration!
-          .errorText,
-      'Agua: ingresa entre 121,75 y 246,9 L.',
-    );
-    expect(find.text('Comparar clima para esta mezcla'), findsNothing);
+    expect((requests.last['mix'] as Map)['coarse_aggregate'], 725.2);
+    expect(find.textContaining('Agua: 266,3 L'), findsWidgets);
+    expect(find.textContaining('Grava: 725,2 kg'), findsWidgets);
+    expect(find.text('Estimación manual · 51,25 MPa'), findsOneWidget);
+    final decimalComma = jsonEncode(requests.last);
+    await tester.enterText(water, '266.3');
+    await calculate();
+    expect(jsonEncode(requests.last), decimalComma);
+    expect(jsonDecode(saved!) as List, hasLength(4));
 
     for (final invalid in ['', '-1', '522,,2', '522.2,3']) {
       await tester.enterText(water, invalid);
@@ -235,6 +240,6 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await mountPage();
     await tester.pumpAndSettle();
-    expect(find.text('51,25 MPa'), findsNWidgets(3));
+    expect(find.text('51,25 MPa'), findsNWidgets(4));
   });
 }
