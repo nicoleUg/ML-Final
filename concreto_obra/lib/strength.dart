@@ -90,9 +90,14 @@ String predictionDetail(Map<String, dynamic> prediction) {
 }
 
 class StrengthPage extends StatefulWidget {
-  const StrengthPage({super.key, this.request = requestService});
+  const StrengthPage({
+    super.key,
+    this.request = requestService,
+    this.climaObra,
+  });
 
   final ServiceRequest request;
+  final Widget? climaObra;
 
   @override
   State<StrengthPage> createState() => _StrengthPageState();
@@ -222,7 +227,10 @@ class _StrengthPageState extends State<StrengthPage> {
           tooltip: 'Demostración automática',
           onPressed: () => Navigator.of(context).push<void>(
             MaterialPageRoute(
-              builder: (_) => DemoPage(request: widget.request),
+              builder: (_) => DemoPage(
+                request: widget.request,
+                climaObra: widget.climaObra,
+              ),
             ),
           ),
           icon: const Icon(Icons.play_circle_outline),
@@ -282,6 +290,7 @@ class _StrengthPageState extends State<StrengthPage> {
                   subtitle: Text(predictionDetail(result!)),
                 ),
               ),
+            if (result != null && widget.climaObra != null) widget.climaObra!,
             const SizedBox(height: 20),
             Text(
               'Historial en este dispositivo',
@@ -301,9 +310,10 @@ class _StrengthPageState extends State<StrengthPage> {
 }
 
 class DemoPage extends StatefulWidget {
-  const DemoPage({super.key, required this.request});
+  const DemoPage({super.key, required this.request, this.climaObra});
 
   final ServiceRequest request;
+  final Widget? climaObra;
 
   @override
   State<DemoPage> createState() => _DemoPageState();
@@ -379,6 +389,7 @@ class _DemoPageState extends State<DemoPage> {
                   subtitle: Text(predictionTime(history.first)),
                 ),
               ),
+            if (widget.climaObra != null) widget.climaObra!,
             for (final entry in history.skip(1))
               ListTile(
                 title: Text(mpa(entry)),

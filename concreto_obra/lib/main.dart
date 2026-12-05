@@ -88,6 +88,76 @@ class Clima {
   }
 }
 
+class _ClimaDelVaciado extends StatelessWidget {
+  const _ClimaDelVaciado({required this.consulta, required this.ubicacion});
+
+  final Future<Clima> consulta;
+  final String ubicacion;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: FutureBuilder<Clima>(
+        future: consulta,
+        builder: (context, estado) {
+          final clima = estado.data;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Clima y concreto fresco',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              Text(ubicacion),
+              if (estado.connectionState != ConnectionState.done)
+                const Text('Consultando las condiciones meteorológicas.')
+              else if (clima == null)
+                const Text(
+                  'Clima no disponible. Vuelve a la pantalla de clima para actualizarlo.',
+                )
+              else ...[
+                const SizedBox(height: 8),
+                Text(
+                  '${clima.temperatura} °C · Humedad ${clima.humedad} % · Viento ${clima.viento} km/h',
+                ),
+                Text('Open-Meteo · ${clima.hora} (Bolivia)'),
+                const SizedBox(height: 8),
+                avisoSecado(clima),
+                const SizedBox(height: 8),
+                const Text(
+                  'Aviso orientativo para el concreto fresco. La temperatura del concreto, '
+                  'la exposición y el curado también influyen.',
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    ),
+  );
+
+  Widget avisoSecado(Clima clima) {
+    // Screening thresholds for the academic demo, not job-site limits.
+    final factores = [
+      if (clima.temperatura >= 30) 'temperatura alta',
+      if (clima.humedad <= 40) 'humedad baja',
+      if (clima.viento >= 20) 'viento',
+    ];
+    if (factores.isEmpty) {
+      return const Text(
+        'El aviso de secado rápido no se activó con estos datos. '
+        'Otros factores de la obra también pueden favorecer las grietas.',
+      );
+    }
+    return Text(
+      'Posible secado rápido · ${factores.join(', ')}. '
+      'Si el concreto fresco pierde humedad rápidamente, pueden aparecer '
+      'grietas superficiales por retracción plástica.',
+    );
+  }
+}
+
 class ClimaObra extends StatefulWidget {
   const ClimaObra({super.key, this.consultar = Clima.consultar});
 
@@ -258,7 +328,14 @@ class _ClimaObraState extends State<ClimaObra> {
           const SizedBox(height: 16),
           FilledButton.icon(
             onPressed: () => Navigator.of(context).push<void>(
-              MaterialPageRoute(builder: (_) => const StrengthPage()),
+              MaterialPageRoute(
+                builder: (_) => StrengthPage(
+                  climaObra: _ClimaDelVaciado(
+                    consulta: consulta,
+                    ubicacion: gps == null ? ciudad.nombre : 'Mi ubicación',
+                  ),
+                ),
+              ),
             ),
             icon: const Icon(Icons.science_outlined),
             label: const Text('Estimar resistencia'),

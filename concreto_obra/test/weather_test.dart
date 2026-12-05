@@ -19,6 +19,33 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('The demo shows the weather notice for the selected site', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(640, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ClimaObra(
+          consultar: (lat, lon) async =>
+              const Clima('2026-12-03 · 14:30', 33, 32, 24, 0),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await choose(tester, Ciudad.tarija);
+    await tester.tap(find.text('Estimar resistencia'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Demostración automática'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tarija'), findsOneWidget);
+    expect(find.textContaining('Posible secado rápido'), findsOneWidget);
+    expect(find.textContaining('grietas superficiales'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('City selection stays available after denying GPS', (
     tester,
   ) async {

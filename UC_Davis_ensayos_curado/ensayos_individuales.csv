@@ -1,0 +1,313 @@
+familia_cemento,etiqueta_ensayo_pdf,variante_asignada,id_dosificacion,codigo_lote_en_fila,fecha_ensayo,temperatura_regimen_c,humedad_aire_referencia_pct,medio_inicial_documentado,edad_comparable_dias,id_par,pagina_pdf,pagina_impresa,id_probeta_publicado,edad_dias_original,resistencia_mpa,media_publicada_mpa_si_consta,linea_extraccion_pdf
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,CT41800M10,2000-04-25,23,97,agua_con_cal; ver Tabla 2.7,7,UC4343,160,142,CT41800M10-ACS,7,18.93132,,4343
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,CT41800M10,2000-04-25,23,97,agua_con_cal; ver Tabla 2.7,7,UC4343,160,142,CT41800M10-BCS,7,17.32153,18.126425,4344
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,CT41800M10,2000-05-02,23,97,agua_con_cal; ver Tabla 2.7,14,UC4345,160,142,CT41800M10-CCS,14,21.95673,,4345
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,CT41800M10,2000-05-02,23,97,agua_con_cal; ver Tabla 2.7,14,UC4345,160,142,CT41800M10-DCS,14,20.98099,21.46886,4346
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,CT41800M10,2000-05-16,23,97,agua_con_cal; ver Tabla 2.7,28,UC4347,160,142,CT41800M10-ECS,28,22.93259,,4347
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,CT41800M10,2000-05-16,23,97,agua_con_cal; ver Tabla 2.7,28,UC4347,160,142,CT41800M10-FCS,28,25.37211,24.15235,4348
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,CT41800M10,2000-07-17,23,97,agua_con_cal; ver Tabla 2.7,90,UC4349,160,142,CT41800M10-GCS,90,29.99306,,4349
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,CT41800M10,2000-07-17,23,97,agua_con_cal; ver Tabla 2.7,90,UC4349,160,142,CT41800M10-HCS,90,29.3974,29.69523,4350
+I_II,Target-28d,objetivo,I_II_objetivo,CT41800MT,2000-04-25,23,97,agua_con_cal; ver Tabla 2.7,7,UC4351,160,142,CT41800MT-ACS,7,23.37181,,4351
+I_II,Target-28d,objetivo,I_II_objetivo,CT41800MT,2000-04-25,23,97,agua_con_cal; ver Tabla 2.7,7,UC4351,160,142,CT41800MT-BCS,7,21.07862,22.225215,4352
+I_II,Target-28d,objetivo,I_II_objetivo,CT41800MT,2000-05-02,23,97,agua_con_cal; ver Tabla 2.7,14,UC4353,160,142,CT41800MT-CCS,14,25.86026,,4353
+I_II,Target-28d,objetivo,I_II_objetivo,CT41800MT,2000-05-02,23,97,agua_con_cal; ver Tabla 2.7,14,UC4353,160,142,CT41800MT-DCS,14,24.1523,25.00628,4354
+I_II,Target-28d,objetivo,I_II_objetivo,CT41800MT,2000-05-16,23,97,agua_con_cal; ver Tabla 2.7,28,UC4355,160,142,CT41800MT-ECS,28,27.32393,,4355
+I_II,Target-28d,objetivo,I_II_objetivo,CT41800MT,2000-05-16,23,97,agua_con_cal; ver Tabla 2.7,28,UC4355,160,142,CT41800MT-FCS,28,28.54397,27.93395,4356
+I_II,Target-28d,objetivo,I_II_objetivo,CT41800MT,2000-07-17,23,97,agua_con_cal; ver Tabla 2.7,90,UC4357,160,142,CT41800MT-GCS,90,33.07331,,4357
+I_II,Target-28d,objetivo,I_II_objetivo,CT41800MT,2000-07-17,23,97,agua_con_cal; ver Tabla 2.7,90,UC4357,160,142,CT41800MT-HCS,90,32.98556,33.029435,4358
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,CT42000a10,2000-04-27,20,50,agua_con_cal; ver Tabla 2.7,7,UC4359,160,142,CT42000a10-acs,7,19.23627,,4359
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,CT42000a10,2000-04-27,20,50,agua_con_cal; ver Tabla 2.7,7,UC4359,160,142,CT42000a10-bcs,7,18.39216,18.814215,4360
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,CT42000a10,2000-05-04,20,50,agua_con_cal; ver Tabla 2.7,14,UC4361,160,142,CT42000a10-ccs,14,23.17655,,4361
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,CT42000a10,2000-05-04,20,50,agua_con_cal; ver Tabla 2.7,14,UC4361,160,142,CT42000a10-dcs,14,21.22506,22.200805,4362
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,CT42000a10,2000-05-18,20,50,agua_con_cal; ver Tabla 2.7,28,UC4363,160,142,CT42000a10-ecs,28,23.05205,,4363
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,CT42000a10,2000-05-18,20,50,agua_con_cal; ver Tabla 2.7,28,UC4363,160,142,CT42000a10-fcs,28,25.72588,24.388965,4364
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,CT42000a10,2000-07-19,20,50,agua_con_cal; ver Tabla 2.7,90,UC4365,160,142,CT42000a10-gcs,90,21.4982,,4365
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,CT42000a10,2000-07-19,20,50,agua_con_cal; ver Tabla 2.7,90,UC4365,160,142,CT42000a10-hcs,90,20.4517,20.97495,4366
+I_II,Target-28d,objetivo,I_II_objetivo,CT42000at,2000-04-27,20,50,agua_con_cal; ver Tabla 2.7,7,UC4367,160,142,CT42000at-acs,7,18.29728,,4367
+I_II,Target-28d,objetivo,I_II_objetivo,CT42000at,2000-04-27,20,50,agua_con_cal; ver Tabla 2.7,7,UC4367,160,142,CT42000at-bcs,7,17.80913,18.053205,4368
+I_II,Target-28d,objetivo,I_II_objetivo,CT42000at,2000-05-04,20,50,agua_con_cal; ver Tabla 2.7,14,UC4369,160,142,CT42000at-ccs,14,21.22506,,4369
+I_II,Target-28d,objetivo,I_II_objetivo,CT42000at,2000-05-04,20,50,agua_con_cal; ver Tabla 2.7,14,UC4369,160,142,CT42000at-dcs,14,20.00524,20.61515,4370
+I_II,Target-28d,objetivo,I_II_objetivo,CT42000at,2000-05-18,20,50,agua_con_cal; ver Tabla 2.7,28,UC4371,160,142,CT42000at-ecs,28,22.00555,,4371
+I_II,Target-28d,objetivo,I_II_objetivo,CT42000at,2000-05-18,20,50,agua_con_cal; ver Tabla 2.7,28,UC4371,160,142,CT42000at-fcs,28,23.85502,22.930285,4372
+I_II,Target-28d,objetivo,I_II_objetivo,CT42000at,2000-07-19,20,50,agua_con_cal; ver Tabla 2.7,90,UC4373,160,142,CT42000at-gcs,90,18.59016,,4373
+I_II,Target-28d,objetivo,I_II_objetivo,CT42000at,2000-07-19,20,50,agua_con_cal; ver Tabla 2.7,90,UC4373,160,142,CT42000at-hcs,90,20.96124,19.7757,4374
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,ct42100c10,2000-04-28,10,50,agua_con_cal; ver Tabla 2.7,7,UC4375,160,142,ct42100c10-acs,7,15.61357,,4375
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,ct42100c10,2000-04-28,10,50,agua_con_cal; ver Tabla 2.7,7,UC4375,160,142,ct42100c10-bcs,7,16.34469,15.97913,4376
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,ct42100c10,2000-05-05,10,50,agua_con_cal; ver Tabla 2.7,14,UC4377,160,142,ct42100c10-ccs,14,21.17624,,4377
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,ct42100c10,2000-05-05,10,50,agua_con_cal; ver Tabla 2.7,14,UC4377,160,142,ct42100c10-dcs,14,19.37065,20.273445,4378
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,ct42100c10,2000-05-19,10,50,agua_con_cal; ver Tabla 2.7,28,UC4379,160,142,ct42100c10-ecs,28,24.20111,,4379
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,ct42100c10,2000-05-19,10,50,agua_con_cal; ver Tabla 2.7,28,UC4379,160,142,ct42100c10-fcs,28,24.00585,24.10348,4380
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,ct42100c10,2000-07-20,10,50,agua_con_cal; ver Tabla 2.7,90,UC4381,160,142,ct42100c10-gcs,90,25.36498,,4381
+I_II,Target-28d,mas_10_agua,I_II_mas_10_agua,ct42100c10,2000-07-20,10,50,agua_con_cal; ver Tabla 2.7,90,UC4381,160,142,ct42100c10-hcs,90,28.88019,27.122585,4382
+I_II,Target-28d,objetivo,I_II_objetivo,CT42100Ct,2000-04-28,10,50,agua_con_cal; ver Tabla 2.7,7,UC4383,160,142,CT42100Ct-acs,7,21.46749,,4383
+I_II,Target-28d,objetivo,I_II_objetivo,CT42100Ct,2000-04-28,10,50,agua_con_cal; ver Tabla 2.7,7,UC4383,160,142,CT42100Ct-bcs,7,21.46749,21.46749,4384
+I_II,Target-28d,objetivo,I_II_objetivo,CT42100Ct,2000-05-05,10,50,agua_con_cal; ver Tabla 2.7,14,UC4385,160,142,CT42100Ct-ccs,14,25.61619,,4385
+I_II,Target-28d,objetivo,I_II_objetivo,CT42100Ct,2000-05-05,10,50,agua_con_cal; ver Tabla 2.7,14,UC4385,160,142,CT42100Ct-dcs,14,27.76294,26.689565,4386
+I_II,Target-28d,objetivo,I_II_objetivo,CT42100Ct,2000-05-19,10,50,agua_con_cal; ver Tabla 2.7,28,UC4387,160,142,CT42100Ct-ecs,28,30.51959,,4387
+I_II,Target-28d,objetivo,I_II_objetivo,CT42100Ct,2000-05-19,10,50,agua_con_cal; ver Tabla 2.7,28,UC4387,160,142,CT42100Ct-fcs,28,29.40947,29.96453,4388
+I_II,Target-28d,objetivo,I_II_objetivo,CT42100Ct,2000-07-20,10,50,agua_con_cal; ver Tabla 2.7,90,UC4389,160,142,CT42100Ct-gcs,90,30.72747,,4389
+I_II,Target-28d,objetivo,I_II_objetivo,CT42100Ct,2000-07-20,10,50,agua_con_cal; ver Tabla 2.7,90,UC4389,160,142,CT42100Ct-hcs,90,32.54458,31.636025,4390
+III_A,Target-12hrs,,,uc42500ii,2000-04-25,23,97,agua_con_cal; ver Tabla 2.7,0.5,UC4398,161,143,uc42500ii-acs,0.5,17.26997,,4398
+III_A,Target-12hrs,,,uc42500ii,2000-04-25,23,97,agua_con_cal; ver Tabla 2.7,0.5,UC4398,161,143,uc42500ii-bcs,0.5,17.00286,17.136415,4399
+III_A,Target-12hrs,,,uc42500ii,2000-04-26,23,97,agua_con_cal; ver Tabla 2.7,1,UC4400,161,143,uc42500ii-ccs,1,24.59876,,4400
+III_A,Target-12hrs,,,uc42500ii,2000-04-26,23,97,agua_con_cal; ver Tabla 2.7,1,UC4400,161,143,uc42500ii-dcs,1,26.66543,25.632095,4401
+III_A,Target-12hrs,,,uc42500ii,2000-05-02,23,97,agua_con_cal; ver Tabla 2.7,7,UC4402,161,143,uc42500ii-ecs,7,38.30252,,4402
+III_A,Target-12hrs,,,uc42500ii,2000-05-02,23,97,agua_con_cal; ver Tabla 2.7,7,UC4402,161,143,uc42500ii-fcs,7,36.10641,37.204465,4403
+III_A,Target-12hrs,,,uc42500ii,2000-07-24,23,97,agua_con_cal; ver Tabla 2.7,90,UC4404,161,143,uc42500ii-gcs,90,48.59748,,4404
+III_A,Target-12hrs,,,uc42500ii,2000-07-24,23,97,agua_con_cal; ver Tabla 2.7,90,UC4404,161,143,uc42500ii-hcs,90,53.90621,51.251845,4405
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc42600m10,2000-04-27,23,97,agua_con_cal; ver Tabla 2.7,0.5,UC4406,161,143,uc42600m10-acs,0.5,9.318666,,4406
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc42600m10,2000-04-27,23,97,agua_con_cal; ver Tabla 2.7,0.5,UC4406,161,143,uc42600m10-bcs,0.5,12.3737,10.846183,4407
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc42600m10,2000-04-27,23,97,agua_con_cal; ver Tabla 2.7,1,UC4408,161,143,uc42600m10-ccs,1,25.24541,,4408
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc42600m10,2000-04-27,23,97,agua_con_cal; ver Tabla 2.7,1,UC4408,161,143,uc42600m10-dcs,1,24.33768,24.791545,4409
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc42600m10,2000-05-03,23,97,agua_con_cal; ver Tabla 2.7,7,UC4410,161,143,uc42600m10-ecs,7,40.27814,,4410
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc42600m10,2000-05-03,23,97,agua_con_cal; ver Tabla 2.7,7,UC4410,161,143,uc42600m10-fcs,7,36.81395,38.546045,4411
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc42600m10,2000-07-25,23,97,agua_con_cal; ver Tabla 2.7,90,UC4412,161,143,uc42600m10-gcs,90,49.61984,,4412
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc42600m10,2000-07-25,23,97,agua_con_cal; ver Tabla 2.7,90,UC4412,161,143,uc42600m10-hcs,90,49.88586,49.75285,4413
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc42600mt,2000-04-26,23,97,agua_con_cal; ver Tabla 2.7,0.5,UC4414,161,143,uc42600mt-acs,0.5,30.34902,,4414
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc42600mt,2000-04-26,23,97,agua_con_cal; ver Tabla 2.7,0.5,UC4414,161,143,uc42600mt-bcs,0.5,26.42026,28.38464,4415
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc42600mt,2000-04-27,23,97,agua_con_cal; ver Tabla 2.7,1,UC4416,161,143,uc42600mt-ccs,1,27.81888,,4416
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc42600mt,2000-04-27,23,97,agua_con_cal; ver Tabla 2.7,1,UC4416,161,143,uc42600mt-dcs,1,26.38186,27.10037,4417
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc42600mt,2000-05-03,23,97,agua_con_cal; ver Tabla 2.7,7,UC4418,161,143,uc42600mt-ecs,7,40.79097,,4418
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc42600mt,2000-05-03,23,97,agua_con_cal; ver Tabla 2.7,7,UC4418,161,143,uc42600mt-fcs,7,41.69322,41.242095,4419
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc42600mt,2000-07-25,23,97,agua_con_cal; ver Tabla 2.7,90,UC4420,161,143,uc42600mt-gcs,90,43.53995,,4420
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc42600mt,2000-07-25,23,97,agua_con_cal; ver Tabla 2.7,90,UC4420,161,143,uc42600mt-hcs,90,44.24255,43.89125,4421
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc42700a10,2000-04-28,20,50,agua_con_cal; ver Tabla 2.7,0.5,UC4422,161,143,uc42700a10-acs,0.5,18.89018,,4422
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc42700a10,2000-04-28,20,50,agua_con_cal; ver Tabla 2.7,0.5,UC4422,161,143,uc42700a10-bcs,0.5,18.89512,18.89265,4423
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc42700a10,2000-04-28,20,50,agua_con_cal; ver Tabla 2.7,1,UC4424,161,143,uc42700a10-ccs,1,27.5679,,4424
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc42700a10,2000-04-28,20,50,agua_con_cal; ver Tabla 2.7,1,UC4424,161,143,uc42700a10-dcs,1,26.34786,26.95788,4425
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc42700a10,2000-05-04,20,50,agua_con_cal; ver Tabla 2.7,7,UC4426,161,143,uc42700a10-ecs,7,39.76476,,4426
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc42700a10,2000-05-04,20,50,agua_con_cal; ver Tabla 2.7,7,UC4426,161,143,uc42700a10-fcs,7,37.32623,38.545495,4427
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc42700a10,2000-07-26,20,50,agua_con_cal; ver Tabla 2.7,90,UC4428,161,143,uc42700a10-gcs,90,39.55854,,4428
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc42700a10,2000-07-26,20,50,agua_con_cal; ver Tabla 2.7,90,UC4428,161,143,uc42700a10-hcs,90,48.20696,43.88275,4429
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc42700at,2000-04-28,20,50,agua_con_cal; ver Tabla 2.7,0.5,UC4430,161,143,uc42700at-acs,0.5,22.60833,,4430
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc42700at,2000-04-28,20,50,agua_con_cal; ver Tabla 2.7,0.5,UC4430,161,143,uc42700at-bcs,0.5,17.8201,20.214215,4431
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc42700at,2000-04-28,20,50,agua_con_cal; ver Tabla 2.7,1,UC4432,161,143,uc42700at-ccs,1,28.54397,,4432
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc42700at,2000-04-28,20,50,agua_con_cal; ver Tabla 2.7,1,UC4432,161,143,uc42700at-dcs,1,29.03102,28.787495,4433
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc42700at,2000-05-04,20,50,agua_con_cal; ver Tabla 2.7,7,UC4434,161,143,uc42700at-ecs,7,39.03419,,4434
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc42700at,2000-05-04,20,50,agua_con_cal; ver Tabla 2.7,7,UC4434,161,143,uc42700at-fcs,7,39.03419,39.03419,4435
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc42700at,2000-07-26,20,50,agua_con_cal; ver Tabla 2.7,90,UC4436,161,143,uc42700at-gcs,90,46.86538,,4436
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc42700at,2000-07-26,20,50,agua_con_cal; ver Tabla 2.7,90,UC4436,161,143,uc42700at-hcs,90,46.23112,46.54825,4437
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc53100m10,2000-05-31,23,97,agua_con_cal; ver Tabla 2.7,0.5,UC4438,161,143,uc53100m10-acs,0.5,18.41465,,4438
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc53100m10,2000-05-31,23,97,agua_con_cal; ver Tabla 2.7,0.5,UC4438,161,143,uc53100m10-bcs,0.5,20.53452,19.474585,4439
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc53100m10,2000-06-01,23,97,agua_con_cal; ver Tabla 2.7,1,UC4440,161,143,uc53100m10-ccs,1,25.37211,,4440
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc53100m10,2000-06-01,23,97,agua_con_cal; ver Tabla 2.7,1,UC4440,161,143,uc53100m10-dcs,1,28.54397,26.95804,4441
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc53100m10,2000-06-07,23,97,agua_con_cal; ver Tabla 2.7,7,UC4442,161,143,uc53100m10-ecs,7,35.83826,,4442
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc53100m10,2000-06-07,23,97,agua_con_cal; ver Tabla 2.7,7,UC4442,161,143,uc53100m10-fcs,7,35.22829,35.533275,4443
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc53100m10,2000-08-29,23,97,agua_con_cal; ver Tabla 2.7,90,UC4444,161,143,uc53100m10-gcs,90,45.44537,,4444
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc53100m10,2000-08-29,23,97,agua_con_cal; ver Tabla 2.7,90,UC4444,161,143,uc53100m10-hcs,90,45.10915,45.27726,4445
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc53100mt,2000-05-31,23,97,agua_con_cal; ver Tabla 2.7,0.5,UC4446,161,143,uc53100mt-acs,0.5,22.82223,,4446
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc53100mt,2000-05-31,23,97,agua_con_cal; ver Tabla 2.7,0.5,UC4446,161,143,uc53100mt-bcs,0.5,22.84691,22.83457,4447
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc53100mt,2000-06-01,23,97,agua_con_cal; ver Tabla 2.7,1,UC4448,161,143,uc53100mt-ccs,1,32.68938,,4448
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc53100mt,2000-06-01,23,97,agua_con_cal; ver Tabla 2.7,1,UC4448,161,143,uc53100mt-dcs,1,28.2999,30.49464,4449
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc53100mt,2000-06-07,23,97,agua_con_cal; ver Tabla 2.7,7,UC4450,161,143,uc53100mt-ecs,7,35.25297,,4450
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc53100mt,2000-06-07,23,97,agua_con_cal; ver Tabla 2.7,7,UC4450,161,143,uc53100mt-fcs,7,41.13212,38.192545,4451
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc53100mt,2000-08-29,23,97,agua_con_cal; ver Tabla 2.7,90,UC4452,161,143,uc53100mt-gcs,90,49.65879,,4452
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc53100mt,2000-08-29,23,97,agua_con_cal; ver Tabla 2.7,90,UC4452,161,143,uc53100mt-hcs,90,49.72241,49.6906,4453
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc6100c10,2000-06-02,10,50,agua_con_cal; ver Tabla 2.7,0.5,UC4454,161,143,uc6100c10-acs,0.5,9.07569,,4454
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc6100c10,2000-06-02,10,50,agua_con_cal; ver Tabla 2.7,0.5,UC4454,161,143,uc6100c10-bcs,0.5,9.58797,9.33183,4455
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc6100c10,2000-06-02,10,50,agua_con_cal; ver Tabla 2.7,1,UC4456,161,143,uc6100c10-ccs,1,16.8822,,4456
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc6100c10,2000-06-02,10,50,agua_con_cal; ver Tabla 2.7,1,UC4456,161,143,uc6100c10-dcs,1,16.98038,16.93129,4457
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc6100c10,2000-06-08,10,50,agua_con_cal; ver Tabla 2.7,7,UC4458,161,143,uc6100c10-ecs,7,35.19209,,4458
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc6100c10,2000-06-08,10,50,agua_con_cal; ver Tabla 2.7,7,UC4458,161,143,uc6100c10-fcs,7,36.64337,35.91773,4459
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc6100c10,2000-08-30,10,50,agua_con_cal; ver Tabla 2.7,90,UC4460,161,143,uc6100c10-gcs,90,45.14809,,4460
+III_A,Target-12hrs,mas_10_agua,III_A_mas_10_agua,uc6100c10,2000-08-30,10,50,agua_con_cal; ver Tabla 2.7,90,UC4460,161,143,uc6100c10-hcs,90,48.13401,46.64105,4461
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc6100ct,2000-06-02,10,50,agua_con_cal; ver Tabla 2.7,0.5,UC4462,161,143,uc6100ct-acs,0.5,5.14748,,4462
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc6100ct,2000-06-02,10,50,agua_con_cal; ver Tabla 2.7,0.5,UC4462,161,143,uc6100ct-bcs,0.5,7.172467,6.1599735,4463
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc6100ct,2000-06-02,10,50,agua_con_cal; ver Tabla 2.7,1,UC4464,161,143,uc6100ct-ccs,1,20.56634,,4464
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc6100ct,2000-06-02,10,50,agua_con_cal; ver Tabla 2.7,1,UC4464,161,143,uc6100ct-dcs,1,20.22463,20.395485,4465
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc6100ct,2000-06-08,10,50,agua_con_cal; ver Tabla 2.7,7,UC4466,161,143,uc6100ct-ecs,7,41.11786,,4466
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc6100ct,2000-06-08,10,50,agua_con_cal; ver Tabla 2.7,7,UC4466,161,143,uc6100ct-fcs,7,39.21629,40.167075,4467
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc6100ct,2000-08-30,10,50,agua_con_cal; ver Tabla 2.7,90,UC4468,161,143,uc6100ct-gcs,90,47.6949,,4468
+III_A,Target-12hrs,objetivo,III_A_objetivo,uc6100ct,2000-08-30,10,50,agua_con_cal; ver Tabla 2.7,90,UC4468,161,143,uc6100ct-hcs,90,42.24718,44.97104,4469
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,IM42800M10,2000-04-29,23,97,agua_con_cal; ver Tabla 2.7,0.333333,UC4477,162,144,IM42800M10-ACS,0.33,25.30136,,4477
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,IM42800M10,2000-04-29,23,97,agua_con_cal; ver Tabla 2.7,0.333333,UC4477,162,144,IM42800M10-BCS,0.33,24.68158,24.99147,4478
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,IM42800M10,2000-04-29,23,97,agua_con_cal; ver Tabla 2.7,1,UC4479,162,144,IM42800M10-CCS,1,39.86349,,4479
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,IM42800M10,2000-04-29,23,97,agua_con_cal; ver Tabla 2.7,1,UC4479,162,144,IM42800M10-DCS,1,39.98526,39.924375,4480
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,IM42800M10,2000-05-05,23,97,agua_con_cal; ver Tabla 2.7,7,UC4481,162,144,IM42800M10-ECS,7,55.59931,,4481
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,IM42800M10,2000-05-05,23,97,agua_con_cal; ver Tabla 2.7,7,UC4481,162,144,IM42800M10-FCS,7,54.77007,55.18469,4482
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,IM42800M10,2000-07-27,23,97,agua_con_cal; ver Tabla 2.7,90,UC4483,162,144,IM42800M10-GCS,90,69.82967,,4483
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,IM42800M10,2000-07-27,23,97,agua_con_cal; ver Tabla 2.7,90,UC4483,162,144,IM42800M10-HCS,90,59.35371,64.59169,4484
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM42800MT,2000-04-28,23,97,agua_con_cal; ver Tabla 2.7,0.333333,UC4485,162,144,IM42800MT-ACS,0.33,33.32561,,4485
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM42800MT,2000-04-28,23,97,agua_con_cal; ver Tabla 2.7,0.333333,UC4485,162,144,IM42800MT-BCS,0.33,34.31617,33.82089,4486
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM42800MT,2000-04-29,23,97,agua_con_cal; ver Tabla 2.7,1,UC4487,162,144,IM42800MT-CCS,1,45.62088,,4487
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM42800MT,2000-04-29,23,97,agua_con_cal; ver Tabla 2.7,1,UC4487,162,144,IM42800MT-DCS,1,43.54763,44.584255,4488
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM42800MT,2000-05-05,23,97,agua_con_cal; ver Tabla 2.7,7,UC4489,162,144,IM42800MT-ECS,7,59.86654,,4489
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM42800MT,2000-05-05,23,97,agua_con_cal; ver Tabla 2.7,7,UC4489,162,144,IM42800MT-FCS,7,61.25929,60.562915,4490
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM42800MT,2000-07-27,23,97,agua_con_cal; ver Tabla 2.7,90,UC4491,162,144,IM42800MT-GCS,90,70.28326,,4491
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM42800MT,2000-07-27,23,97,agua_con_cal; ver Tabla 2.7,90,UC4491,162,144,IM42800MT-HCS,90,70.21526,70.24926,4492
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM5200AT,2000-05-02,20,50,agua_con_cal; ver Tabla 2.7,0.333333,UC4493,162,144,IM5200AT-ACS,0.33,26.47017,,4493
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM5200AT,2000-05-02,20,50,agua_con_cal; ver Tabla 2.7,0.333333,UC4493,162,144,IM5200AT-BCS,0.33,27.08008,26.775125,4494
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM5200AT,2000-05-03,20,50,agua_con_cal; ver Tabla 2.7,1,UC4495,162,144,IM5200AT-CCS,1,42.6207,,4495
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM5200AT,2000-05-03,20,50,agua_con_cal; ver Tabla 2.7,1,UC4495,162,144,IM5200AT-DCS,1,42.08374,42.35222,4496
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM5200AT,2000-05-09,20,50,agua_con_cal; ver Tabla 2.7,7,UC4497,162,144,IM5200AT-ECS,7,58.13663,,4497
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM5200AT,2000-05-09,20,50,agua_con_cal; ver Tabla 2.7,7,UC4497,162,144,IM5200AT-FCS,7,59.94209,59.03936,4498
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM5200AT,2000-07-31,20,50,agua_con_cal; ver Tabla 2.7,90,UC4499,162,144,IM5200AT-GCS,90,67.69992,,4499
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM5200AT,2000-07-31,20,50,agua_con_cal; ver Tabla 2.7,90,UC4499,162,144,IM5200AT-HCS,90,68.40746,68.05369,4500
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,IM5500C10,2000-05-05,10,50,agua_con_cal; ver Tabla 2.7,0.333333,UC4501,162,144,IM5500C10-ACS,0.33,10.27083,,4501
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,IM5500C10,2000-05-05,10,50,agua_con_cal; ver Tabla 2.7,0.333333,UC4501,162,144,IM5500C10-BCS,0.33,11.27071,10.77077,4502
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,IM5500C10,2000-05-06,10,50,agua_con_cal; ver Tabla 2.7,1,UC4503,162,144,IM5500C10-CCS,1,32.68938,,4503
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,IM5500C10,2000-05-06,10,50,agua_con_cal; ver Tabla 2.7,1,UC4503,162,144,IM5500C10-DCS,1,32.44695,32.568165,4504
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,IM5500C10,2000-05-12,10,50,agua_con_cal; ver Tabla 2.7,7,UC4505,162,144,IM5500C10-ECS,7,57.72911,,4505
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,IM5500C10,2000-05-12,10,50,agua_con_cal; ver Tabla 2.7,7,UC4505,162,144,IM5500C10-FCS,7,57.76312,57.746115,4506
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,IM5500C10,2000-08-03,10,50,agua_con_cal; ver Tabla 2.7,90,UC4507,162,144,IM5500C10-GCS,90,76.85349,,4507
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,IM5500C10,2000-08-03,10,50,agua_con_cal; ver Tabla 2.7,90,UC4507,162,144,IM5500C10-HCS,90,76.45805,76.65577,4508
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM5500CT,2000-05-05,10,50,agua_con_cal; ver Tabla 2.7,0.333333,UC4509,162,144,IM5500CT-ACS,0.33,6.709002,,4509
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM5500CT,2000-05-05,10,50,agua_con_cal; ver Tabla 2.7,0.333333,UC4509,162,144,IM5500CT-BCS,0.33,5.855019,6.2820105,4510
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM5500CT,2000-05-06,10,50,agua_con_cal; ver Tabla 2.7,1,UC4511,162,144,IM5500CT-CCS,1,30.73953,,4511
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM5500CT,2000-05-06,10,50,agua_con_cal; ver Tabla 2.7,1,UC4511,162,144,IM5500CT-DCS,1,30.98339,30.86146,4512
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM5500CT,2000-05-12,10,50,agua_con_cal; ver Tabla 2.7,7,UC4513,162,144,IM5500CT-ECS,7,55.32348,,4513
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM5500CT,2000-05-12,10,50,agua_con_cal; ver Tabla 2.7,7,UC4513,162,144,IM5500CT-FCS,7,53.77458,54.54903,4514
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM5500CT,2000-08-03,10,50,agua_con_cal; ver Tabla 2.7,90,UC4515,162,144,IM5500CT-GCS,90,70.37595,,4515
+III_B,Target-12hrs,objetivo,III_B_objetivo,IM5500CT,2000-08-03,10,50,agua_con_cal; ver Tabla 2.7,90,UC4515,162,144,IM5500CT-HCS,90,73.36955,71.87275,4516
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,im6100a10,2000-06-01,20,50,agua_con_cal; ver Tabla 2.7,0.333333,UC4517,162,144,im6100a10-acs,0.333333,18.70205,,4517
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,im6100a10,2000-06-01,20,50,agua_con_cal; ver Tabla 2.7,0.333333,UC4517,162,144,im6100a10-bcs,0.3333,17.26997,17.98601,4518
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,im6100a10,2000-06-02,20,50,agua_con_cal; ver Tabla 2.7,1,UC4519,162,144,im6100a10-ccs,1,34.60632,,4519
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,im6100a10,2000-06-02,20,50,agua_con_cal; ver Tabla 2.7,1,UC4519,162,144,im6100a10-dcs,1,37.81437,36.210345,4520
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,im6100a10,2000-06-08,20,50,agua_con_cal; ver Tabla 2.7,7,UC4521,162,144,im6100a10-ecs,7,51.88397,,4521
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,im6100a10,2000-06-08,20,50,agua_con_cal; ver Tabla 2.7,7,UC4521,162,144,im6100a10-fcs,7,50.56378,51.223875,4522
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,im6100a10,2000-08-30,20,50,agua_con_cal; ver Tabla 2.7,90,UC4523,162,144,im6100a10-gcs,90,56.82138,,4523
+III_B,Target-12hrs,mas_10_agua,III_B_mas_10_agua,im6100a10,2000-08-30,20,50,agua_con_cal; ver Tabla 2.7,90,UC4523,162,144,im6100a10-hcs,90,57.19729,57.009335,4524
+CSA_A,Target-4hrs,,,A Target-4hrs51600m,2000-05-16,23,97,agua_con_cal; ver Tabla 2.7,0.167,UC4532,163,145,A Target-4hrs51600m,0.167,32.9362,,4532
+CSA_A,Target-4hrs,,,A Target-4hrs51600m,2000-05-16,23,97,agua_con_cal; ver Tabla 2.7,0.167,UC4532,163,145,A Target-4hrs51600m,0.167,34.15491,33.545555,4533
+CSA_A,Target-4hrs,,,A Target-4hrs51600m,2000-05-17,23,97,agua_con_cal; ver Tabla 2.7,1,UC4534,163,145,A Target-4hrs51600m,1,40.20355,,4534
+CSA_A,Target-4hrs,,,A Target-4hrs51600m,2000-05-17,23,97,agua_con_cal; ver Tabla 2.7,1,UC4534,163,145,A Target-4hrs51600m,1,38.44841,39.32598,4535
+CSA_A,Target-4hrs,,,A Target-4hrs51600m,2000-05-23,23,97,agua_con_cal; ver Tabla 2.7,7,UC4536,163,145,A Target-4hrs51600m,7,51.41995,,4536
+CSA_A,Target-4hrs,,,A Target-4hrs51600m,2000-05-23,23,97,agua_con_cal; ver Tabla 2.7,7,UC4536,163,145,A Target-4hrs51600m,7,47.50381,49.46188,4537
+CSA_A,Target-4hrs,,,A Target-4hrs51600m,2000-08-14,23,97,agua_con_cal; ver Tabla 2.7,90,UC4538,163,145,A Target-4hrs51600m,90,63.32799,,4538
+CSA_A,Target-4hrs,,,A Target-4hrs51600m,2000-08-14,23,97,agua_con_cal; ver Tabla 2.7,90,UC4538,163,145,A Target-4hrs51600m,90,60.94699,62.13749,4539
+CSA_A,Target-4hrs,,,A Target-4hrs51800a,2000-05-18,20,50,agua_con_cal; ver Tabla 2.7,0.167,UC4540,163,145,A Target-4hrs51800a,0.167,28.51216,,4540
+CSA_A,Target-4hrs,,,A Target-4hrs51800a,2000-05-18,20,50,agua_con_cal; ver Tabla 2.7,0.167,UC4540,163,145,A Target-4hrs51800a,0.167,32.08111,30.296635,4541
+CSA_A,Target-4hrs,,,A Target-4hrs51800a,2000-05-19,20,50,agua_con_cal; ver Tabla 2.7,1,UC4542,163,145,A Target-4hrs51800a,1,39.32708,,4542
+CSA_A,Target-4hrs,,,A Target-4hrs51800a,2000-05-19,20,50,agua_con_cal; ver Tabla 2.7,1,UC4542,163,145,A Target-4hrs51800a,1,36.44811,37.887595,4543
+CSA_A,Target-4hrs,,,A Target-4hrs51800a,2000-05-25,20,50,agua_con_cal; ver Tabla 2.7,7,UC4544,163,145,A Target-4hrs51800a,7,45.4141,,4544
+CSA_A,Target-4hrs,,,A Target-4hrs51800a,2000-05-25,20,50,agua_con_cal; ver Tabla 2.7,7,UC4544,163,145,A Target-4hrs51800a,7,41.67622,43.54516,4545
+CSA_A,Target-4hrs,,,A Target-4hrs51800a,2000-08-16,20,50,agua_con_cal; ver Tabla 2.7,90,UC4546,163,145,A Target-4hrs51800a,90,49.36864,,4546
+CSA_A,Target-4hrs,,,A Target-4hrs51800a,2000-08-16,20,50,agua_con_cal; ver Tabla 2.7,90,UC4546,163,145,A Target-4hrs51800a,90,48.23877,48.803705,4547
+CSA_A,Target-4hrs,,,A Target-4hrs51800A,2000-05-18,20,50,agua_con_cal; ver Tabla 2.7,0.167,UC4548,163,145,A Target-4hrs51800A,0.167,29.9585,,4548
+CSA_A,Target-4hrs,,,A Target-4hrs51800A,2000-05-18,20,50,agua_con_cal; ver Tabla 2.7,0.167,UC4548,163,145,A Target-4hrs51800A,0.167,42.01079,42.01079,4549
+CSA_A,Target-4hrs,,,A Target-4hrs51800A,2000-05-19,20,50,agua_con_cal; ver Tabla 2.7,1,UC4550,163,145,A Target-4hrs51800A,1,41.42501,,4550
+CSA_A,Target-4hrs,,,A Target-4hrs51800A,2000-05-19,20,50,agua_con_cal; ver Tabla 2.7,1,UC4550,163,145,A Target-4hrs51800A,1,42.18137,41.80319,4551
+CSA_A,Target-4hrs,,,A Target-4hrs51800A,2000-05-25,20,50,agua_con_cal; ver Tabla 2.7,7,UC4552,163,145,A Target-4hrs51800A,7,51.19946,,4552
+CSA_A,Target-4hrs,,,A Target-4hrs51800A,2000-05-25,20,50,agua_con_cal; ver Tabla 2.7,7,UC4552,163,145,A Target-4hrs51800A,7,46.929,49.06423,4553
+CSA_A,Target-4hrs,,,A Target-4hrs51800A,2000-08-16,20,50,agua_con_cal; ver Tabla 2.7,90,UC4554,163,145,A Target-4hrs51800A,90,50.44421,,4554
+CSA_A,Target-4hrs,,,A Target-4hrs51800A,2000-08-16,20,50,agua_con_cal; ver Tabla 2.7,90,UC4554,163,145,A Target-4hrs51800A,90,54.74319,52.5937,4555
+CSA_A,Target-4hrs,,,A Target-4hrs52500c1,2000-05-25,10,50,agua_con_cal; ver Tabla 2.7,0.167,UC4556,163,145,A Target-4hrs52500c1,0.167,17.7115,,4556
+CSA_A,Target-4hrs,,,A Target-4hrs52500c1,2000-05-25,10,50,agua_con_cal; ver Tabla 2.7,0.167,UC4556,163,145,A Target-4hrs52500c1,0.167,18.24791,17.979705,4557
+CSA_A,Target-4hrs,,,A Target-4hrs52500c,2000-05-26,10,50,agua_con_cal; ver Tabla 2.7,1,UC4558,163,145,A Target-4hrs52500c,1,29.98812,,4558
+CSA_A,Target-4hrs,,,A Target-4hrs52500c,2000-05-26,10,50,agua_con_cal; ver Tabla 2.7,1,UC4558,163,145,A Target-4hrs52500c1,1,27.62636,28.80724,4559
+CSA_A,Target-4hrs,,,A Target-4hrs52500c1,2000-06-01,10,50,agua_con_cal; ver Tabla 2.7,7,UC4560,163,145,A Target-4hrs52500c1,7,42.93772,,4560
+CSA_A,Target-4hrs,,,A Target-4hrs52500c1,2000-06-01,10,50,agua_con_cal; ver Tabla 2.7,7,UC4560,163,145,A Target-4hrs52500c,7,36.5951,39.76641,4561
+CSA_A,Target-4hrs,,,A Target-4hrs52500c1,2000-08-23,10,50,agua_con_cal; ver Tabla 2.7,90,UC4562,163,145,A Target-4hrs52500c1,90,49.73667,,4562
+CSA_A,Target-4hrs,,,A Target-4hrs52500c1,2000-08-23,10,50,agua_con_cal; ver Tabla 2.7,90,UC4562,163,145,A Target-4hrs52500c1,90,50.88573,50.3112,4563
+CSA_A,Target-4hrs,,,A Target-4hrs52500c,2000-05-25,10,50,agua_con_cal; ver Tabla 2.7,0.167,UC4564,163,145,A Target-4hrs52500c,0.167,12.73569,,4564
+CSA_A,Target-4hrs,,,A Target-4hrs52500c,2000-05-25,10,50,agua_con_cal; ver Tabla 2.7,0.167,UC4564,163,145,A Target-4hrs52500c,0.167,12.28594,12.510815,4565
+CSA_A,Target-4hrs,,,A Target-4hrs52500c,2000-05-26,10,50,agua_con_cal; ver Tabla 2.7,1,UC4566,163,145,A Target-4hrs52500c,1,24.22579,,4566
+CSA_A,Target-4hrs,,,A Target-4hrs52500c,2000-05-26,10,50,agua_con_cal; ver Tabla 2.7,1,UC4566,163,145,A Target-4hrs52500c,1,24.44025,24.33302,4567
+CSA_A,Target-4hrs,,,A Target-4hrs52500c,2000-06-01,10,50,agua_con_cal; ver Tabla 2.7,7,UC4568,163,145,A Target-4hrs52500c,7,35.6188,,4568
+CSA_A,Target-4hrs,,,A Target-4hrs52500c,2000-06-01,10,50,agua_con_cal; ver Tabla 2.7,7,UC4568,163,145,-A Target-4hrs52500c,7,37.81437,36.716585,4569
+CSA_A,Target-4hrs,,,A Target-4hrs52500c,2000-08-23,10,50,agua_con_cal; ver Tabla 2.7,90,UC4570,163,145,A Target-4hrs52500c,90,44.77951,,4570
+CSA_A,Target-4hrs,,,A Target-4hrs52500c,2000-08-23,10,50,agua_con_cal; ver Tabla 2.7,90,UC4570,163,145,A Target-4hrs52500c,90,42.93991,43.85971,4571
+CSA_A,Target-4hrs,,,A Target-4hrs52600m,2000-05-26,23,97,agua_con_cal; ver Tabla 2.7,0.167,UC4572,163,145,A Target-4hrs52600m,0.167,26.63965,,4572
+CSA_A,Target-4hrs,,,A Target-4hrs52600m,2000-05-26,23,97,agua_con_cal; ver Tabla 2.7,0.167,UC4572,163,145,A Target-4hrs52600m,0.167,22.29843,24.46904,4573
+CSA_A,Target-4hrs,,,A Target-4hrs52600m,2000-05-27,23,97,agua_con_cal; ver Tabla 2.7,1,UC4574,163,145,A Target-4hrs52600m,1,35.86014,,4574
+CSA_A,Target-4hrs,,,A Target-4hrs52600m,2000-05-27,23,97,agua_con_cal; ver Tabla 2.7,1,UC4574,163,145,A Target-4hrs52600m,1,35.59413,35.727135,4575
+CSA_A,Target-4hrs,,,A Target-4hrs52600m,2000-06-02,23,97,agua_con_cal; ver Tabla 2.7,7,UC4576,163,145,A Target-4hrs52600m,7,43.7374,,4576
+CSA_A,Target-4hrs,,,A Target-4hrs52600m,2000-06-02,23,97,agua_con_cal; ver Tabla 2.7,7,UC4576,163,145,A Target-4hrs52600m,7,43.42312,43.58026,4577
+CSA_A,Target-4hrs,,,A Target-4hrs52600m,2000-09-14,23,97,agua_con_cal; ver Tabla 2.7,111,UC4578,163,145,A Target-4hrs52600m,111,57.60735,,4578
+CSA_A,Target-4hrs,,,A Target-4hrs52600m,2000-09-14,23,97,agua_con_cal; ver Tabla 2.7,111,UC4578,163,145,A Target-4hrs52600m,111,57.21189,57.40962,4579
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um61900m10,2000-06-19,23,97,agua_con_cal; ver Tabla 2.7,0.167,UC4587,164,146,um61900m10-acs,0.167,25.89372,,4587
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um61900m10,2000-06-19,23,97,agua_con_cal; ver Tabla 2.7,0.167,UC4587,164,146,um61900m10-bcs,0.167,23.53526,24.71449,4588
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um61900m10,2000-06-20,23,97,agua_con_cal; ver Tabla 2.7,1,UC4589,164,146,um61900m10-ccs,1,38.80219,,4589
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um61900m10,2000-06-20,23,97,agua_con_cal; ver Tabla 2.7,1,UC4589,164,146,um61900m10-dcs,1,40.9248,39.863495,4590
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um61900m10,2000-06-26,23,97,agua_con_cal; ver Tabla 2.7,7,UC4591,164,146,um61900m10-ecs,7,45.67244,,4591
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um61900m10,2000-06-26,23,97,agua_con_cal; ver Tabla 2.7,7,UC4591,164,146,um61900m10-fcs,7,44.5135,45.09297,4592
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um61900m10,2000-09-17,23,97,agua_con_cal; ver Tabla 2.7,90,UC4593,164,146,um61900m10-gcs,90,55.66519,,4593
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um61900m10,2000-09-17,23,97,agua_con_cal; ver Tabla 2.7,90,UC4593,164,146,um61900m10-hcs,90,55.94107,55.80313,4594
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um61900mt,2000-06-19,23,97,agua_con_cal; ver Tabla 2.7,0.167,UC4595,164,146,um61900mt-acs,0.167,24.97721,,4595
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um61900mt,2000-06-19,23,97,agua_con_cal; ver Tabla 2.7,0.167,UC4595,164,146,um61900mt-bcs,0.167,25.72588,25.351545,4596
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um61900mt,2000-06-20,23,97,agua_con_cal; ver Tabla 2.7,1,UC4597,164,146,um61900mt-ccs,1,38.1484,,4597
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um61900mt,2000-06-20,23,97,agua_con_cal; ver Tabla 2.7,1,UC4597,164,146,um61900mt-dcs,1,36.98507,37.566735,4598
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um61900mt,2000-06-26,23,97,agua_con_cal; ver Tabla 2.7,7,UC4599,164,146,um61900mt-ecs,7,46.3871,,4599
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um61900mt,2000-06-26,23,97,agua_con_cal; ver Tabla 2.7,7,UC4599,164,146,um61900mt-fcs,7,47.77256,47.07983,4600
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um61900mt,2000-09-17,23,97,agua_con_cal; ver Tabla 2.7,90,UC4601,164,146,um61900mt-gcs,90,59.57584,,4601
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um61900mt,2000-09-17,23,97,agua_con_cal; ver Tabla 2.7,90,UC4601,164,146,um61900mt-hcs,90,56.96563,58.270735,4602
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um62100a10,2000-06-21,20,50,agua_con_cal; ver Tabla 2.7,0.167,UC4603,164,146,um62100a10-acs,0.167,24.54501,,4603
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um62100a10,2000-06-21,20,50,agua_con_cal; ver Tabla 2.7,0.167,UC4603,164,146,um62100a10-bcs,0.167,26.96051,25.75276,4604
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um62100a10,2000-06-22,20,50,agua_con_cal; ver Tabla 2.7,1,UC4605,164,146,um62100a10-ccs,1,37.4266,,4605
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um62100a10,2000-06-22,20,50,agua_con_cal; ver Tabla 2.7,1,UC4605,164,146,um62100a10-dcs,1,38.09026,37.75843,4606
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um62100a10,2000-06-28,20,50,agua_con_cal; ver Tabla 2.7,7,UC4607,164,146,um62100a10-ecs,7,44.97916,,4607
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um62100a10,2000-06-28,20,50,agua_con_cal; ver Tabla 2.7,7,UC4607,164,146,um62100a10-fcs,7,42.81321,43.896185,4608
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um62100a10,2000-09-29,20,50,agua_con_cal; ver Tabla 2.7,100,UC4609,164,146,um62100a10-gcs,100,44.18167,,4609
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um62100a10,2000-09-29,20,50,agua_con_cal; ver Tabla 2.7,100,UC4609,164,146,um62100a10-hcs,100,46.45073,45.3162,4610
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um62100at,2000-06-21,20,50,agua_con_cal; ver Tabla 2.7,0.167,UC4611,164,146,um62100at-acs,0.167,23.9351,,4611
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um62100at,2000-06-21,20,50,agua_con_cal; ver Tabla 2.7,0.167,UC4611,164,146,um62100at-bcs,0.167,23.36632,23.65071,4612
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um62100at,2000-06-22,20,50,agua_con_cal; ver Tabla 2.7,1,UC4613,164,146,um62100at-ccs,1,36.69438,,4613
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um62100at,2000-06-22,20,50,agua_con_cal; ver Tabla 2.7,1,UC4613,164,146,um62100at-dcs,1,37.66573,37.180055,4614
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um62100at,2000-06-28,20,50,agua_con_cal; ver Tabla 2.7,7,UC4615,164,146,um62100at-ecs,7,41.89616,,4615
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um62100at,2000-06-28,20,50,agua_con_cal; ver Tabla 2.7,7,UC4615,164,146,um62100at-fcs,7,44.44987,43.173015,4616
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um62100at,2000-09-29,20,50,agua_con_cal; ver Tabla 2.7,100,UC4617,164,146,um62100at-gcs,100,46.04595,,4617
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um62100at,2000-09-29,20,50,agua_con_cal; ver Tabla 2.7,100,UC4617,164,146,um62100at-hcs,100,44.01109,45.02852,4618
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um62700c10,2000-06-27,10,50,agua_con_cal; ver Tabla 2.7,0.167,UC4619,164,146,um62700c10-acs,0.167,28.25602,,4619
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um62700c10,2000-06-27,10,50,agua_con_cal; ver Tabla 2.7,0.167,UC4619,164,146,um62700c10-bcs,0.167,28.72672,28.49137,4620
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um62700c10,2000-06-28,10,50,agua_con_cal; ver Tabla 2.7,1,UC4621,164,146,um62700c10-ccs,1,34.26955,,4621
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um62700c10,2000-06-28,10,50,agua_con_cal; ver Tabla 2.7,1,UC4621,164,146,um62700c10-dcs,1,35.02042,34.644985,4622
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um62700c10,2000-07-04,10,50,agua_con_cal; ver Tabla 2.7,7,UC4623,164,146,um62700c10-ecs,7,42.17643,,4623
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um62700c10,2000-07-04,10,50,agua_con_cal; ver Tabla 2.7,7,UC4623,164,146,um62700c10-fcs,7,40.4542,41.315315,4624
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um62700c10,2000-09-25,10,50,agua_con_cal; ver Tabla 2.7,90,UC4625,164,146,um62700c10-gcs,90,50.84076,,4625
+CSA_B,Target-4hrs,mas_10_agua,CSA_B_mas_10_agua,um62700c10,2000-09-25,10,50,agua_con_cal; ver Tabla 2.7,90,UC4625,164,146,um62700c10-hcs,90,53.87221,52.356485,4626
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um62700ct,2000-06-27,10,50,agua_con_cal; ver Tabla 2.7,0.167,UC4627,164,146,um62700ct-acs,0.167,19.67341,,4627
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um62700ct,2000-06-27,10,50,agua_con_cal; ver Tabla 2.7,0.167,UC4627,164,146,um62700ct-bcs,0.167,20.01457,19.84399,4628
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um62700ct,2000-06-28,10,50,agua_con_cal; ver Tabla 2.7,1,UC4629,164,146,um62700ct-ccs,1,38.74405,,4629
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um62700ct,2000-06-28,10,50,agua_con_cal; ver Tabla 2.7,1,UC4629,164,146,um62700ct-dcs,1,39.46091,39.10248,4630
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um62700ct,2000-07-04,10,50,agua_con_cal; ver Tabla 2.7,7,UC4631,164,146,um62700ct-ecs,7,41.84899,,4631
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um62700ct,2000-07-04,10,50,agua_con_cal; ver Tabla 2.7,7,UC4631,164,146,um62700ct-fcs,7,42.33494,42.091965,4632
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um62700ct,2000-09-25,10,50,agua_con_cal; ver Tabla 2.7,90,UC4633,164,146,um62700ct-gcs,90,55.83521,,4633
+CSA_B,Target-4hrs,objetivo,CSA_B_objetivo,um62700ct,2000-09-25,10,50,agua_con_cal; ver Tabla 2.7,90,UC4633,164,146,um62700ct-hcs,90,51.57408,53.704645,4634
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf41100A10,2000-04-11,20,50,agua_con_cal; ver Tabla 2.7,0.333333,UC4642,165,147,lf41100A10-acs,0.33,38.03157,,4642
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf41100A10,2000-04-11,20,50,agua_con_cal; ver Tabla 2.7,0.333333,UC4642,165,147,lf41100A10-bcs,0.33,39.30404,38.667805,4643
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf41100A10,2000-04-12,20,50,agua_con_cal; ver Tabla 2.7,1,UC4644,165,147,lf41100A10-ccs,1,41.61863,,4644
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf41100A10,2000-04-12,20,50,agua_con_cal; ver Tabla 2.7,1,UC4644,165,147,lf41100A10-dcs,1,49.74161,45.68012,4645
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf41100A10,2000-04-18,20,50,agua_con_cal; ver Tabla 2.7,7,UC4646,165,147,lf41100A10-ecs,7,50.37784,,4646
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf41100A10,2000-04-18,20,50,agua_con_cal; ver Tabla 2.7,7,UC4646,165,147,lf41100A10-fcs,7,51.27735,50.827595,4647
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf41100A10,2000-07-10,20,50,agua_con_cal; ver Tabla 2.7,90,UC4648,165,147,lf41100A10-gcs,90,47.07764,,4648
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf41100A10,2000-07-10,20,50,agua_con_cal; ver Tabla 2.7,90,UC4648,165,147,lf41100A10-hcs,90,47.79505,47.436345,4649
+CA,Target-4hrs,objetivo,CA_objetivo,lf41100AT,2000-04-11,20,50,agua_con_cal; ver Tabla 2.7,0.333333,UC4650,165,147,lf41100AT-acs,0.33,46.98824,,4650
+CA,Target-4hrs,objetivo,CA_objetivo,lf41100AT,2000-04-11,20,50,agua_con_cal; ver Tabla 2.7,0.333333,UC4650,165,147,lf41100AT-bcs,0.33,52.76921,49.878725,4651
+CA,Target-4hrs,objetivo,CA_objetivo,lf41100AT,2000-04-12,20,50,agua_con_cal; ver Tabla 2.7,1,UC4652,165,147,lf41100AT-ccs,1,55.08928,,4652
+CA,Target-4hrs,objetivo,CA_objetivo,lf41100AT,2000-04-12,20,50,agua_con_cal; ver Tabla 2.7,1,UC4652,165,147,lf41100AT-dcs,1,56.69632,55.8928,4653
+CA,Target-4hrs,objetivo,CA_objetivo,lf41100AT,2000-04-18,20,50,agua_con_cal; ver Tabla 2.7,7,UC4654,165,147,lf41100AT-ecs,7,56.60308,,4654
+CA,Target-4hrs,objetivo,CA_objetivo,lf41100AT,2000-04-18,20,50,agua_con_cal; ver Tabla 2.7,7,UC4654,165,147,lf41100AT-fcs,7,58.24852,57.4258,4655
+CA,Target-4hrs,objetivo,CA_objetivo,lf41100AT,2000-07-10,20,50,agua_con_cal; ver Tabla 2.7,90,UC4656,165,147,lf41100AT-gcs,90,52.0156,,4656
+CA,Target-4hrs,objetivo,CA_objetivo,lf41100AT,2000-07-10,20,50,agua_con_cal; ver Tabla 2.7,90,UC4656,165,147,lf41100AT-hcs,90,21.65178,52.0156,4657
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf41300c10,2000-04-13,10,50,agua_con_cal; ver Tabla 2.7,0.333333,UC4658,165,147,lf41300c10-acs,0.33,36.86331,,4658
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf41300c10,2000-04-13,10,50,agua_con_cal; ver Tabla 2.7,0.333333,UC4658,165,147,lf41300c10-bcs,0.33,41.66799,39.26565,4659
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf41300c10,2000-04-14,10,50,agua_con_cal; ver Tabla 2.7,1,UC4660,165,147,lf41300c10-ccs,1,42.08483,,4660
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf41300c10,2000-04-14,10,50,agua_con_cal; ver Tabla 2.7,1,UC4660,165,147,lf41300c10-dcs,1,45.15632,43.620575,4661
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf41300c10,2000-04-20,10,50,agua_con_cal; ver Tabla 2.7,7,UC4662,165,147,lf41300c10-ecs,7,50.79469,,4662
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf41300c10,2000-04-20,10,50,agua_con_cal; ver Tabla 2.7,7,UC4662,165,147,lf41300c10-fcs,7,48.23329,49.51399,4663
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf41300c10,2000-07-12,10,50,agua_con_cal; ver Tabla 2.7,90,UC4664,165,147,lf41300c10-gcs,90,57.70553,,4664
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf41300c10,2000-07-12,10,50,agua_con_cal; ver Tabla 2.7,90,UC4664,165,147,lf41300c10-hcs,90,58.49479,58.10016,4665
+CA,Target-4hrs,objetivo,CA_objetivo,lf41300ct,2000-04-13,10,50,agua_con_cal; ver Tabla 2.7,0.333333,UC4666,165,147,lf41300ct-acs,0.33,42.93497,,4666
+CA,Target-4hrs,objetivo,CA_objetivo,lf41300ct,2000-04-13,10,50,agua_con_cal; ver Tabla 2.7,0.333333,UC4666,165,147,lf41300ct-bcs,0.33,41.66799,42.30148,4667
+CA,Target-4hrs,objetivo,CA_objetivo,lf41300ct,2000-04-14,10,50,agua_con_cal; ver Tabla 2.7,1,UC4668,165,147,lf41300ct-ccs,1,44.49814,,4668
+CA,Target-4hrs,objetivo,CA_objetivo,lf41300ct,2000-04-14,10,50,agua_con_cal; ver Tabla 2.7,1,UC4668,165,147,lf41300ct-dcs,1,47.10891,45.803525,4669
+CA,Target-4hrs,objetivo,CA_objetivo,lf41300ct,2000-04-20,10,50,agua_con_cal; ver Tabla 2.7,7,UC4670,165,147,lf41300ct-ecs,7,53.40545,,4670
+CA,Target-4hrs,objetivo,CA_objetivo,lf41300ct,2000-04-20,10,50,agua_con_cal; ver Tabla 2.7,7,UC4670,165,147,lf41300ct-fcs,7,49.6703,51.537875,4671
+CA,Target-4hrs,objetivo,CA_objetivo,lf41300ct,2000-07-12,10,50,agua_con_cal; ver Tabla 2.7,90,UC4672,165,147,lf41300ct-gcs,90,55.71894,,4672
+CA,Target-4hrs,objetivo,CA_objetivo,lf41300ct,2000-07-12,10,50,agua_con_cal; ver Tabla 2.7,90,UC4672,165,147,lf41300ct-hcs,90,54.50899,55.113965,4673
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf4400m10,2000-04-04,23,97,agua_con_cal; ver Tabla 2.7,0.333333,UC4674,165,147,lf4400m10-acs,0.33,34.98202,,4674
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf4400m10,2000-04-04,23,97,agua_con_cal; ver Tabla 2.7,0.333333,UC4674,165,147,lf4400m10-bcs,0.33,25.00518,29.9936,4675
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf4400m10,2000-04-05,23,97,agua_con_cal; ver Tabla 2.7,1,UC4676,165,147,lf4400m10-ccs,1,27.594,,4676
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf4400m10,2000-04-05,23,97,agua_con_cal; ver Tabla 2.7,1,UC4676,165,147,lf4400m10-dcs,1,41.91481,44.084045,4677
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf4400m10,2000-04-11,23,97,agua_con_cal; ver Tabla 2.7,7,UC4678,165,147,lf4400m10-ecs,7,46.25328,,4678
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf4400m10,2000-04-11,23,97,agua_con_cal; ver Tabla 2.7,7,UC4678,165,147,lf4400m10-fcs,7,50.10909,48.181185,4679
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf4400m10,2000-07-03,23,97,agua_con_cal; ver Tabla 2.7,90,UC4680,165,147,lf4400m10-gcs,90,46.4798,,4680
+CA,Target-4hrs,mas_10_agua,CA_mas_10_agua,lf4400m10,2000-07-03,23,97,agua_con_cal; ver Tabla 2.7,90,UC4680,165,147,lf4400m10-hcs,90,47.0557,46.76775,4681
+CA,Target-4hrs,objetivo,CA_objetivo,lf4600MT,2000-04-06,23,97,agua_con_cal; ver Tabla 2.7,0.333333,UC4682,165,147,lf4600MT-acs,0.33,34.82845,,4682
+CA,Target-4hrs,objetivo,CA_objetivo,lf4600MT,2000-04-06,23,97,agua_con_cal; ver Tabla 2.7,0.333333,UC4682,165,147,lf4600MT-bcs,0.33,39.20531,37.01688,4683
+CA,Target-4hrs,objetivo,CA_objetivo,lf4600MT,2000-04-07,23,97,agua_con_cal; ver Tabla 2.7,1,UC4684,165,147,lf4600MT-ccs,1,49.08343,,4684
+CA,Target-4hrs,objetivo,CA_objetivo,lf4600MT,2000-04-07,23,97,agua_con_cal; ver Tabla 2.7,1,UC4684,165,147,lf4600MT-dcs,1,46.74142,47.912425,4685
+CA,Target-4hrs,objetivo,CA_objetivo,lf4600MT,2000-04-13,23,97,agua_con_cal; ver Tabla 2.7,7,UC4686,165,147,lf4600MT-ecs,7,61.08965,,4686
+CA,Target-4hrs,objetivo,CA_objetivo,lf4600MT,2000-04-13,23,97,agua_con_cal; ver Tabla 2.7,7,UC4686,165,147,lf4600MT-fcs,7,55.03992,58.064785,4687
+CA,Target-4hrs,objetivo,CA_objetivo,lf4600MT,2000-07-05,23,97,agua_con_cal; ver Tabla 2.7,90,UC4688,165,147,lf4600MT-gcs,90,50.35645,,4688
+CA,Target-4hrs,objetivo,CA_objetivo,lf4600MT,2000-07-05,23,97,agua_con_cal; ver Tabla 2.7,90,UC4688,165,147,lf4600MT-hcs,90,56.24822,53.302335,4689
