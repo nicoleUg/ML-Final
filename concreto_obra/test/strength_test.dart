@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:concreto_obra/device.dart';
 import 'package:concreto_obra/strength.dart';
+import 'package:concreto_obra/weather.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -58,11 +59,15 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     final paths = <String>[];
     final requests = <Map<String, Object>>[];
+    final locations = <(double, double)>[];
     String? saved;
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(device, (call) async {
       if (call.method == 'loadEstimates') return saved;
+      if (call.method == 'location') {
+        return {'latitude': -18.1, 'longitude': -67.4};
+      }
       expect(call.method, 'saveEstimates');
       saved = call.arguments as String;
       return null;
@@ -93,8 +98,19 @@ void main() {
       };
     }
 
-    Future<void> mountPage() =>
-        tester.pumpWidget(MaterialApp(home: StrengthPage(request: request)));
+    Future<void> mountPage() => tester.pumpWidget(
+      MaterialApp(
+        home: StrengthPage(
+          request: request,
+          consultarClima: (latitude, longitude) async {
+            locations.add((latitude, longitude));
+            return latitude == -18.1
+                ? const Clima('2026-12-04 · 12:00', 17, 20, 25, 0)
+                : const Clima('2026-12-04 · 12:00', 24, 70, 9, 1);
+          },
+        ),
+      ),
+    );
     Future<void> calculate() async {
       await tester.ensureVisible(find.text('Calcular resistencia'));
       await tester.tap(find.text('Calcular resistencia'));
@@ -123,7 +139,32 @@ void main() {
     await calculate();
     expect((requests.first['mix'] as Map)['water'], 162);
     expect(find.text('Estimación manual · 51,25 MPa'), findsOneWidget);
+    expect(locations, isEmpty);
+    await tester.ensureVisible(find.text('Usar mi ubicación en A'));
+    await tester.tap(find.text('Usar mi ubicación en A'));
+    await tester.pumpAndSettle();
+    final selectorB = find.byType(DropdownButtonFormField<LugarObra>).last;
+    await tester.ensureVisible(selectorB);
+    await tester.tap(selectorB);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cochabamba').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Comparar clima'));
+    await tester.tap(find.text('Comparar clima'));
+    await tester.pumpAndSettle();
+    expect(locations, [(-18.1, -67.4), (-17.382, -66.16)]);
+    expect(paths, ['/estimate']);
+    final differences = find.text('Diferencias para el vaciado');
+    await tester.ensureVisible(differences);
+    await tester.pumpAndSettle();
+    expect(find.text('Aire más seco en Mi ubicación.'), findsOneWidget);
+    expect(find.text('Aire más cálido en Cochabamba.'), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, 3000));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byType(TextFormField).at(4));
     await tester.enterText(find.byType(TextFormField).at(4), '2,5');
+    await tester.pump();
+    expect(find.text('Comparar clima'), findsNothing);
     await calculate();
     expect((requests.last['mix'] as Map)['superplasticizer'], 2.5);
     await tester.enterText(find.byType(TextFormField).at(5), '750');

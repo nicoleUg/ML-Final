@@ -1,13 +1,11 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
-import 'curing.dart';
-import 'device.dart';
 import 'strength.dart';
+import 'weather.dart';
+
+export 'weather.dart' show Ciudad, Clima;
 
 void main() => runApp(const ObraApp());
 
@@ -25,74 +23,10 @@ class ObraApp extends StatelessWidget {
   );
 }
 
-enum Ciudad {
-  oruro('Oruro', -17.9715, -67.0932),
-  laPaz('La Paz', -16.5000, -68.1500),
-  santaCruz('Santa Cruz de la Sierra', -17.7863, -63.1812),
-  cochabamba('Cochabamba', -17.3820, -66.1600),
-  sucre('Sucre', -19.0333, -65.2627),
-  potosi('Potosí', -19.5836, -65.7531),
-  tarija('Tarija', -21.5355, -64.7296),
-  trinidad('Trinidad (Beni)', -14.8322, -64.9033),
-  cobija('Cobija (Pando)', -11.0267, -68.7692);
-
-  const Ciudad(this.nombre, this.latitud, this.longitud);
-  final String nombre;
-  final double latitud, longitud;
-}
-
-class Clima {
-  const Clima(
-    this.hora,
-    this.temperatura,
-    this.humedad,
-    this.viento,
-    this.lluvia,
-  );
-  final String hora;
-  final num temperatura, humedad, viento, lluvia;
-
-  static Future<Clima> consultar(double latitud, double longitud) async {
-    final url = Uri.https('api.open-meteo.com', '/v1/forecast', {
-      'latitude': latitud.toString(),
-      'longitude': longitud.toString(),
-      'current':
-          'temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation',
-      'timezone': 'America/La_Paz',
-    });
-    const espera = Duration(seconds: 12);
-    final cliente = HttpClient()..connectionTimeout = espera;
-    try {
-      final solicitud = await cliente.getUrl(url).timeout(espera);
-      final respuesta = await solicitud.close().timeout(espera);
-      if (respuesta.statusCode != HttpStatus.ok) {
-        throw const HttpException(
-          'El servicio meteorológico no respondió correctamente.',
-        );
-      }
-      final texto = await respuesta
-          .transform(utf8.decoder)
-          .join()
-          .timeout(espera);
-      final datos = jsonDecode(texto) as Map<String, dynamic>;
-      final actual = datos['current'] as Map<String, dynamic>;
-      return Clima(
-        (actual['time'] as String).replaceFirst('T', ' · '),
-        actual['temperature_2m'] as num,
-        actual['relative_humidity_2m'] as num,
-        actual['wind_speed_10m'] as num,
-        actual['precipitation'] as num,
-      );
-    } finally {
-      cliente.close(force: true);
-    }
-  }
-}
-
 class ClimaObra extends StatefulWidget {
   const ClimaObra({super.key, this.consultar = Clima.consultar});
 
-  final Future<Clima> Function(double, double) consultar;
+  final ConsultarClima consultar;
 
   @override
   State<ClimaObra> createState() => _ClimaObraState();
@@ -100,7 +34,7 @@ class ClimaObra extends StatefulWidget {
 
 class _ClimaObraState extends State<ClimaObra> {
   Ciudad ciudad = Ciudad.oruro;
-  ({double latitud, double longitud})? gps;
+  LugarObra? gps;
   late Future<Clima> consulta = consultarActual();
   int seleccion = 0;
   bool buscando = false;
@@ -128,32 +62,15 @@ class _ClimaObraState extends State<ClimaObra> {
       aviso = null;
     });
     try {
-      final punto = await device.invokeMapMethod<String, double>('location');
+      final punto = await ubicacionDelDispositivo();
       if (!mounted || solicitud != seleccion) return;
-      if (punto == null) throw const FormatException();
       setState(() {
-        gps = (latitud: punto['latitude']!, longitud: punto['longitude']!);
+        gps = punto;
         consulta = consultarActual();
       });
-    } on PlatformException catch (error) {
+    } catch (error) {
       if (!mounted || solicitud != seleccion) return;
-      setState(() {
-        aviso = switch (error.code) {
-          'denied' =>
-            'Permiso denegado. Puedes elegir una ciudad o cambiar el permiso en Ajustes.',
-          'disabled' =>
-            'La ubicación está desactivada. Actívala en Ajustes o elige una ciudad.',
-          'timeout' =>
-            'Se agotó la espera del GPS. Intenta de nuevo o elige una ciudad.',
-          _ => 'No se pudo obtener la ubicación. Puedes elegir una ciudad.',
-        };
-      });
-    } catch (_) {
-      if (!mounted || solicitud != seleccion) return;
-      setState(
-        () => aviso =
-            'No se pudo obtener la ubicación. Puedes elegir una ciudad.',
-      );
+      setState(() => aviso = avisoUbicacion(error));
     } finally {
       if (mounted) setState(() => buscando = false);
     }
@@ -259,39 +176,17 @@ class _ClimaObraState extends State<ClimaObra> {
           const SizedBox(height: 16),
           FilledButton.icon(
             onPressed: () => Navigator.of(context).push<void>(
-              MaterialPageRoute(builder: (_) => const StrengthPage()),
+              MaterialPageRoute(
+                builder: (_) => StrengthPage(
+                  origen:
+                      gps ??
+                      LugarObra(ciudad.nombre, ciudad.latitud, ciudad.longitud),
+                  consultarClima: widget.consultar,
+                ),
+              ),
             ),
             icon: const Icon(Icons.science_outlined),
             label: const Text('Estimar resistencia'),
-          ),
-          OutlinedButton.icon(
-            onPressed: () {
-              final weather = consulta;
-              final location = gps == null ? ciudad.nombre : 'Mi ubicación';
-              Navigator.of(context).push<void>(
-                MaterialPageRoute(
-                  builder: (_) => CuringPage(
-                    weather: FutureBuilder<Clima>(
-                      future: weather,
-                      builder: (context, snapshot) {
-                        final clima = snapshot.data;
-                        return ListTile(
-                          leading: const Icon(Icons.cloud_outlined),
-                          title: Text('Clima de obra · $location'),
-                          subtitle: Text(
-                            clima == null
-                                ? 'Open-Meteo'
-                                : '${clima.temperatura} °C · ${clima.humedad} % HR\nOpen-Meteo · ${clima.hora} (Bolivia)',
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              );
-            },
-            icon: const Icon(Icons.compare_arrows),
-            label: const Text('Comparar escenarios de curado'),
           ),
         ],
       ),

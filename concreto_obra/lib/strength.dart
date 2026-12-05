@@ -5,7 +5,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'city_comparison.dart';
 import 'device.dart';
+import 'weather.dart';
 
 const ingredients = <String, String>{
   'cement': 'Cemento',
@@ -90,9 +92,16 @@ String predictionDetail(Map<String, dynamic> prediction) {
 }
 
 class StrengthPage extends StatefulWidget {
-  const StrengthPage({super.key, this.request = requestService});
+  const StrengthPage({
+    super.key,
+    this.request = requestService,
+    this.origen = const LugarObra('Oruro', -17.9715, -67.0932),
+    this.consultarClima = Clima.consultar,
+  });
 
   final ServiceRequest request;
+  final LugarObra origen;
+  final ConsultarClima consultarClima;
 
   @override
   State<StrengthPage> createState() => _StrengthPageState();
@@ -106,6 +115,7 @@ class _StrengthPageState extends State<StrengthPage> {
   late final Future<List<Map<String, dynamic>>> restored;
   List<Map<String, dynamic>> history = [];
   Map<String, dynamic>? result;
+  int? edadEstimada;
   bool sending = false;
   bool allowLowAggregates = false;
   String? message;
@@ -140,6 +150,15 @@ class _StrengthPageState extends State<StrengthPage> {
   double? readNumber(String? value) =>
       double.tryParse((value ?? '').trim().replaceAll(',', '.'));
 
+  void invalidateEstimate() {
+    if (result == null && message == null) return;
+    setState(() {
+      result = null;
+      edadEstimada = null;
+      message = null;
+    });
+  }
+
   String? validate(String key, String? value) {
     final number = readNumber(value);
     if (number == null || !number.isFinite || number < 0)
@@ -162,6 +181,7 @@ class _StrengthPageState extends State<StrengthPage> {
       sending = true;
       message = null;
       result = null;
+      edadEstimada = null;
     });
     try {
       final response = await widget.request(
@@ -178,6 +198,7 @@ class _StrengthPageState extends State<StrengthPage> {
       if (!mounted) return;
       setState(() {
         result = entry;
+        edadEstimada = mix['age']!.toInt();
         history = [entry, ...history.take(29)];
       });
       try {
@@ -243,6 +264,8 @@ class _StrengthPageState extends State<StrengthPage> {
             for (final entry in ingredients.entries)
               TextFormField(
                 controller: fields[entry.key],
+                enabled: !sending,
+                onChanged: (_) => invalidateEstimate(),
                 validator: (value) => validate(entry.key, value),
                 keyboardType: TextInputType.numberWithOptions(
                   decimal: entry.key != 'age',
@@ -260,8 +283,10 @@ class _StrengthPageState extends State<StrengthPage> {
               value: allowLowAggregates,
               onChanged: sending
                   ? null
-                  : (value) =>
-                        setState(() => allowLowAggregates = value ?? false),
+                  : (value) {
+                      setState(() => allowLowAggregates = value ?? false);
+                      invalidateEstimate();
+                    },
               title: const Text('Probar agregados por debajo del mínimo'),
             ),
             FilledButton(
@@ -275,13 +300,19 @@ class _StrengthPageState extends State<StrengthPage> {
               ),
             ],
             if (message != null) Text(message!),
-            if (result != null)
+            if (result != null) ...[
               Card(
                 child: ListTile(
                   title: Text('Estimación manual · ${mpa(result!)}'),
                   subtitle: Text(predictionDetail(result!)),
                 ),
               ),
+              ComparacionCiudades(
+                edad: edadEstimada!,
+                origen: widget.origen,
+                consultar: widget.consultarClima,
+              ),
+            ],
             const SizedBox(height: 20),
             Text(
               'Historial en este dispositivo',

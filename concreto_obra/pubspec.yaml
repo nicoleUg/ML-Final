@@ -1,7 +1,7 @@
 name: concreto_obra
 description: App nativa para consultar el clima de la obra.
 publish_to: none
-version: 0.4.1+6
+version: 0.4.2+7
 
 environment:
   sdk: ^3.11.0
