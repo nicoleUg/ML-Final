@@ -39,6 +39,18 @@ class _ComparacionCiudadesState extends State<ComparacionCiudades>
   @override
   bool get wantKeepAlive => true;
 
+  @override
+  void initState() {
+    super.initState();
+    consultarLugares();
+  }
+
+  void consultarLugares() {
+    consulta = mismoLugar(lugarA, lugarB)
+        ? null
+        : Future.wait([cargar(lugarA), cargar(lugarB)]);
+  }
+
   bool mismoLugar(LugarObra a, LugarObra b) =>
       a.latitud == b.latitud && a.longitud == b.longitud;
 
@@ -56,7 +68,7 @@ class _ComparacionCiudadesState extends State<ComparacionCiudades>
         gps = ubicacion;
         lugarA = ubicacion;
         if (lugarB == anterior) lugarB = ubicacion;
-        consulta = null;
+        consultarLugares();
       });
     } catch (error) {
       if (mounted) setState(() => avisoGps = avisoUbicacion(error));
@@ -95,7 +107,7 @@ class _ComparacionCiudadesState extends State<ComparacionCiudades>
               if (opcion != null) {
                 setState(() {
                   cambiar(opcion);
-                  consulta = null;
+                  consultarLugares();
                   avisoGps = null;
                 });
               }
@@ -114,12 +126,14 @@ class _ComparacionCiudadesState extends State<ComparacionCiudades>
       subtitle: Text(
         clima == null
             ? 'Clima no disponible. Pulsa Comparar clima para reintentar.'
-            : '${clima.temperatura} °C · Humedad ${clima.humedad} %\n'
-                  'Viento ${clima.viento} km/h · Precipitación ${clima.lluvia} mm\n'
-                  '${clima.hora} (Bolivia)',
+            : '${decimal(clima.temperatura)} °C · Humedad ${decimal(clima.humedad)} %\n'
+                  'Viento ${decimal(clima.viento)} km/h · Precipitación ${decimal(clima.lluvia)} mm\n'
+                  'Hora del dato: ${clima.hora} (Bolivia)',
       ),
     ),
   );
+
+  String decimal(num value) => value.toString().replaceFirst('.', ',');
 
   @override
   Widget build(BuildContext context) {
@@ -136,7 +150,8 @@ class _ComparacionCiudadesState extends State<ComparacionCiudades>
         Text('Misma dosificación y edad de curado (${widget.edad} días).'),
         const Text(
           'Los MPa de arriba se estiman con la mezcla y la edad. '
-          'El clima actual orienta sobre las condiciones de vaciado.',
+          'El clima actual orienta sobre el secado superficial. '
+          'El modelo no calcula una diferencia de resistencia entre ciudades.',
         ),
         selector('Ubicación A', lugarA, (lugar) => lugarA = lugar),
         selector('Ubicación B', lugarB, (lugar) => lugarB = lugar),
@@ -151,9 +166,7 @@ class _ComparacionCiudadesState extends State<ComparacionCiudades>
         FilledButton.tonal(
           onPressed: repetido || buscandoGps
               ? null
-              : () => setState(() {
-                  consulta = Future.wait([cargar(lugarA), cargar(lugarB)]);
-                }),
+              : () => setState(consultarLugares),
           child: const Text('Comparar clima'),
         ),
         if (repetido) const Text('Elige dos ubicaciones distintas.'),

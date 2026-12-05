@@ -50,6 +50,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(queries.last, (Ciudad.tarija.latitud, Ciudad.tarija.longitud));
     expect(find.textContaining('Hora del dato meteorológico'), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, -1500));
+    await tester.pumpAndSettle();
+    expect(find.text('Estimar resistencia'), findsOneWidget);
+    expect(find.text('Comparar escenarios de curado'), findsNothing);
   });
 
   testWidgets('GPS uses raw coordinates and old weather cannot override a city', (

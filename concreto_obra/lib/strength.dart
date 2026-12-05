@@ -15,8 +15,8 @@ const ingredients = <String, String>{
   'fly_ash': 'Ceniza volante',
   'water': 'Agua',
   'superplasticizer': 'Superplastificante',
-  'coarse_aggregate': 'Agregado grueso',
-  'fine_aggregate': 'Agregado fino',
+  'coarse_aggregate': 'Grava',
+  'fine_aggregate': 'Arena',
   'age': 'Edad de curado',
 };
 
@@ -31,9 +31,38 @@ typedef ServiceRequest =
     });
 
 class ServiceException implements Exception {
-  const ServiceException(this.message);
+  const ServiceException(this.message, {this.field});
   final String message;
+  final String? field;
+
+  static ServiceException fromResponse(int status, Object? message) {
+    if (status == 422 && message is String) {
+      final range = RegExp(
+        r'^([a-z_]+) debe estar entre (\d+(?:\.\d+)?) y (\d+(?:\.\d+)?)\.$',
+      ).firstMatch(message);
+      if (range != null && ingredients.containsKey(range[1])) {
+        final field = range[1]!;
+        final low = range[2]!.replaceAll('.', ',');
+        final high = range[3]!.replaceAll('.', ',');
+        return ServiceException(
+          '${ingredients[field]}: ingresa entre $low y $high ${ingredientUnit(field)}.',
+          field: field,
+        );
+      }
+    }
+    return ServiceException(
+      status < 500 && message is String
+          ? message
+          : 'El servicio de estimación no está disponible ahora. Intenta de nuevo.',
+    );
+  }
 }
+
+String ingredientUnit(String key) => switch (key) {
+  'water' => 'L',
+  'age' => 'días',
+  _ => 'kg',
+};
 
 Future<Map<String, dynamic>> requestService(
   Uri base,
@@ -61,11 +90,7 @@ Future<Map<String, dynamic>> requestService(
           ? jsonDecode(data)
           : null;
       final message = details is Map ? details['error'] : null;
-      throw ServiceException(
-        message is String
-            ? message
-            : 'Render no respondió correctamente. Intenta de nuevo.',
-      );
+      throw ServiceException.fromResponse(response.statusCode, message);
     }
     return jsonDecode(data) as Map<String, dynamic>;
   } finally {
@@ -112,6 +137,10 @@ class _StrengthPageState extends State<StrengthPage> {
   final fields = {
     for (final key in ingredients.keys) key: TextEditingController(),
   };
+  final fieldKeys = {
+    for (final key in ingredients.keys)
+      key: GlobalKey<FormFieldState<String>>(),
+  };
   late final Future<List<Map<String, dynamic>>> restored;
   List<Map<String, dynamic>> history = [];
   Map<String, dynamic>? result;
@@ -119,6 +148,7 @@ class _StrengthPageState extends State<StrengthPage> {
   bool sending = false;
   bool allowLowAggregates = false;
   String? message;
+  final fieldErrors = <String, String>{};
 
   @override
   void initState() {
@@ -147,15 +177,20 @@ class _StrengthPageState extends State<StrengthPage> {
     }
   }
 
-  double? readNumber(String? value) =>
-      double.tryParse((value ?? '').trim().replaceAll(',', '.'));
+  double? readNumber(String? value) {
+    final input = (value ?? '').trim();
+    if (!RegExp(r'^(?:\d+(?:[.,]\d+)?|[.,]\d+)$').hasMatch(input)) {
+      return null;
+    }
+    return double.tryParse(input.replaceAll(',', '.'));
+  }
 
-  void invalidateEstimate() {
-    if (result == null && message == null) return;
+  void invalidateEstimate([String? field]) {
     setState(() {
       result = null;
       edadEstimada = null;
       message = null;
+      fieldErrors.remove(field);
     });
   }
 
@@ -170,6 +205,7 @@ class _StrengthPageState extends State<StrengthPage> {
   }
 
   Future<void> predict() async {
+    if (sending) return;
     if (!form.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
     // For exactly 1 m³, quantities are already in kg/m³ using 1 kg/L for water.
@@ -179,6 +215,7 @@ class _StrengthPageState extends State<StrengthPage> {
     };
     setState(() {
       sending = true;
+      fieldErrors.clear();
       message = null;
       result = null;
       edadEstimada = null;
@@ -213,12 +250,35 @@ class _StrengthPageState extends State<StrengthPage> {
         // Non-iOS test hosts do not provide the device channel.
       }
     } on ServiceException catch (error) {
-      if (mounted) setState(() => message = error.message);
+      if (mounted) {
+        final field = error.field;
+        setState(() {
+          if (field == null) {
+            message = error.message;
+          } else {
+            fieldErrors[field] = error.message;
+          }
+        });
+        final fieldContext = fieldKeys[field]?.currentContext;
+        if (fieldContext != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (fieldContext.mounted) {
+              unawaited(
+                Scrollable.ensureVisible(
+                  fieldContext,
+                  duration: const Duration(milliseconds: 250),
+                  alignment: 0.3,
+                ),
+              );
+            }
+          });
+        }
+      }
     } catch (_) {
       if (mounted) {
         setState(
           () => message =
-              'Render no respondió. Comprueba tu acceso a Internet e intenta de nuevo.',
+              'No se pudo conectar con el servicio. Comprueba tu acceso a Internet e intenta de nuevo.',
         );
       }
     } finally {
@@ -253,78 +313,80 @@ class _StrengthPageState extends State<StrengthPage> {
     body: SafeArea(
       child: Form(
         key: form,
-        child: ListView(
+        child: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsets.all(20),
-          children: [
-            Text(
-              'Cantidades para 1 m³ de concreto',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            for (final entry in ingredients.entries)
-              TextFormField(
-                controller: fields[entry.key],
-                enabled: !sending,
-                onChanged: (_) => invalidateEstimate(),
-                validator: (value) => validate(entry.key, value),
-                keyboardType: TextInputType.numberWithOptions(
-                  decimal: entry.key != 'age',
-                ),
-                decoration: InputDecoration(
-                  labelText: switch (entry.key) {
-                    'age' => '${entry.value} (días)',
-                    'water' => '${entry.value} (L)',
-                    _ => '${entry.value} (kg)',
-                  },
-                ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Cantidades para 1 m³ de concreto',
+                style: Theme.of(context).textTheme.titleLarge,
               ),
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              value: allowLowAggregates,
-              onChanged: sending
-                  ? null
-                  : (value) {
-                      setState(() => allowLowAggregates = value ?? false);
-                      invalidateEstimate();
-                    },
-              title: const Text('Probar agregados por debajo del mínimo'),
-            ),
-            FilledButton(
-              onPressed: sending ? null : predict,
-              child: Text(sending ? 'Calculando…' : 'Calcular resistencia'),
-            ),
-            if (sending) ...[
-              const LinearProgressIndicator(),
-              const Text(
-                'Render puede tardar unos segundos si el servicio está iniciando.',
+              for (final entry in ingredients.entries)
+                TextFormField(
+                  key: fieldKeys[entry.key],
+                  controller: fields[entry.key],
+                  enabled: !sending,
+                  onChanged: (_) => invalidateEstimate(entry.key),
+                  validator: (value) => validate(entry.key, value),
+                  keyboardType: TextInputType.numberWithOptions(
+                    decimal: entry.key != 'age',
+                  ),
+                  decoration: InputDecoration(
+                    labelText: '${entry.value} (${ingredientUnit(entry.key)})',
+                    errorText: fieldErrors[entry.key],
+                    errorMaxLines: 3,
+                  ),
+                ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: allowLowAggregates,
+                onChanged: sending
+                    ? null
+                    : (value) {
+                        setState(() => allowLowAggregates = value ?? false);
+                        invalidateEstimate();
+                      },
+                title: const Text('Probar agregados por debajo del mínimo'),
               ),
+              FilledButton(
+                onPressed: sending ? null : predict,
+                child: Text(sending ? 'Calculando…' : 'Calcular resistencia'),
+              ),
+              if (sending) ...[
+                const LinearProgressIndicator(),
+                const Text(
+                  'Render puede tardar unos segundos si el servicio está iniciando.',
+                ),
+              ],
+              if (message != null) Text(message!),
+              if (result != null) ...[
+                Card(
+                  child: ListTile(
+                    title: Text('Estimación manual · ${mpa(result!)}'),
+                    subtitle: Text(predictionDetail(result!)),
+                  ),
+                ),
+                ComparacionCiudades(
+                  edad: edadEstimada!,
+                  origen: widget.origen,
+                  consultar: widget.consultarClima,
+                ),
+              ],
+              const SizedBox(height: 20),
+              Text(
+                'Historial en este dispositivo',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              if (history.isEmpty) const Text('Aún no hay predicciones.'),
+              for (final entry in history)
+                ListTile(
+                  title: Text(mpa(entry)),
+                  subtitle: Text(predictionDetail(entry)),
+                ),
             ],
-            if (message != null) Text(message!),
-            if (result != null) ...[
-              Card(
-                child: ListTile(
-                  title: Text('Estimación manual · ${mpa(result!)}'),
-                  subtitle: Text(predictionDetail(result!)),
-                ),
-              ),
-              ComparacionCiudades(
-                edad: edadEstimada!,
-                origen: widget.origen,
-                consultar: widget.consultarClima,
-              ),
-            ],
-            const SizedBox(height: 20),
-            Text(
-              'Historial en este dispositivo',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            if (history.isEmpty) const Text('Aún no hay predicciones.'),
-            for (final entry in history)
-              ListTile(
-                title: Text(mpa(entry)),
-                subtitle: Text(predictionDetail(entry)),
-              ),
-          ],
+          ),
         ),
       ),
     ),

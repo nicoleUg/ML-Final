@@ -43,7 +43,7 @@ Después de tres simulaciones y un registro inválido, espera al menos 12 segund
 
 ## Evaluación de la Ruta A
 
-La pantalla **Comparar escenarios de curado** permite consultar dos valores medidos para un diseño, una edad y dos regímenes ensayados. El [informe del piloto UC Davis / Caltrans](ml/CURADO.md) contiene las exclusiones, la evaluación por familia y la comparación entre diferencias medidas y predichas.
+Después de calcular en **Estimar resistencia**, **Comparar clima para esta mezcla** muestra condiciones meteorológicas de dos ubicaciones para orientar el vaciado. La estimación en MPa depende de la dosificación y la edad. El [informe del piloto UC Davis / Caltrans](ml/CURADO.md) conserva los resultados de investigación y la evaluación por familia.
 
 El conjunto UCI contiene 1.030 observaciones de laboratorio, siete ingredientes en kg/m³, edad en días y resistencia en MPa. El cálculo usa únicamente la dosificación y la edad. El clima aporta contexto. La cifra es una estimación preliminar que debe contrastarse con los ensayos y criterios de aceptación de la obra. [Concrete Compressive Strength, I-Cheng Yeh, UCI, CC BY 4.0](https://doi.org/10.24432/C5PK67)
 
