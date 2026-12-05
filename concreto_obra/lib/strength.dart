@@ -446,8 +446,8 @@ class _DemoPageState extends State<DemoPage> {
                 generator?['state'] == 'waiting')
               const Text(
                 'Desde la computadora, abre la carpeta del proyecto y ejecuta '
-                'python ml/generator.py --url https://concreto-en-obra-api.onrender.com '
-                '--interval 5 con la clave configurada en el entorno local.',
+                'python ml/generator.py con --url apuntando al servicio de Render '
+                'y --interval 5. Configura la clave en el entorno local.',
               ),
             if (history.isNotEmpty)
               Card(
